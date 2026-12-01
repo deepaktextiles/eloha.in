@@ -316,14 +316,41 @@
   }
 
   .product-information__grid--limit-details .product-details > .group-block {
-    --details-max-width: var(--sidebar-width);
-    max-width: var(--details-max-width);
+    width: 100%;
+    max-width: 100%;
   }
 
-  @media screen and (min-width: 1600px) {
+  @media screen and (min-width: 750px) {
     .product-information__grid--limit-details .product-details > .group-block {
-      --details-max-width: 32rem;
+      --details-max-width: 80%;
+
+      width: 80%;
+      max-width: var(--details-max-width);
+      margin-inline: auto;
     }
+  }
+
+  /* Premium PDP details rhythm & typography */
+  .product-information .product-details .product-title-share-row h1 {
+    line-height: 1.3;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    margin-block: 0;
+  }
+
+  .product-information .product-details .divider__line {
+    opacity: 0.22;
+  }
+
+  .product-information .product-details .text-block.rte > * {
+    max-inline-size: 100%;
+    line-height: 1.7;
+    color: var(--color-foreground-subdued, rgb(var(--color-foreground-rgb) / var(--opacity-80)));
+  }
+
+  .product-information .product-details .button {
+    letter-spacing: 0.04em;
+    font-weight: 500;
   }
 
   /* If the header is sticky, make product details content stick underneath the header.
