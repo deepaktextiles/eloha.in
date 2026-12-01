@@ -1,0 +1,140 @@
+{% doc %}
+  Renders accessible breadcrumb navigation at the top of product pages.
+
+  @param {product} product - Product resource
+  @param {collection} [current_collection] - Active collection context when navigated via a collection URL
+  @param {string} [collection_fallback] - Fallback when no active collection ('all_products', 'first_collection', 'none')
+
+  @example
+  {% render 'product-breadcrumbs',
+    product: product,
+    current_collection: collection,
+    collection_fallback: 'all_products'
+  %}
+{% enddoc %}
+
+{% liquid
+  assign fallback_mode = collection_fallback | default: 'all_products'
+  assign all_collection = collections['all']
+  assign all_collection_title = all_collection.title | default: 'All Products'
+  assign all_collection_url = all_collection.url | default: routes.all_products_collection_url
+
+  assign crumb_collection_title = blank
+  assign crumb_collection_url = blank
+
+  if current_collection != blank
+    assign crumb_collection_title = current_collection.title
+    assign crumb_collection_url = current_collection.url
+  elsif fallback_mode == 'first_collection'
+    for candidate in product.collections
+      if candidate.handle != 'all'
+        assign crumb_collection_title = candidate.title
+        assign crumb_collection_url = candidate.url
+        break
+      endif
+    endfor
+
+    if crumb_collection_title == blank
+      assign crumb_collection_title = all_collection_title
+      assign crumb_collection_url = all_collection_url
+    endif
+  elsif fallback_mode == 'all_products'
+    assign crumb_collection_title = all_collection_title
+    assign crumb_collection_url = all_collection_url
+  endif
+%}
+
+<nav class="product-breadcrumbs" aria-label="Breadcrumb">
+  <ol class="product-breadcrumbs__list">
+    <li class="product-breadcrumbs__item">
+      <a href="{{ routes.root_url }}" class="product-breadcrumbs__link">Home</a>
+    </li>
+
+    {%- if crumb_collection_title != blank and crumb_collection_url != blank -%}
+      <li class="product-breadcrumbs__separator" aria-hidden="true">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </li>
+      <li class="product-breadcrumbs__item">
+        <a href="{{ crumb_collection_url }}" class="product-breadcrumbs__link">
+          {{- crumb_collection_title | escape -}}
+        </a>
+      </li>
+    {%- endif -%}
+
+    {%- if product != blank -%}
+      <li class="product-breadcrumbs__separator" aria-hidden="true">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </li>
+      <li class="product-breadcrumbs__item product-breadcrumbs__item--current">
+        <span class="product-breadcrumbs__current" aria-current="page">
+          {{- product.title | escape -}}
+        </span>
+      </li>
+    {%- endif -%}
+  </ol>
+</nav>
+
+{% stylesheet %}
+  .product-breadcrumbs {
+    padding-block-start: var(--padding-md, 0.8rem);
+    padding-block-end: var(--padding-2xs, 0.25rem);
+    font-family: var(--font-body--family);
+    font-style: var(--font-body--style);
+    font-weight: var(--font-body--weight);
+    font-size: var(--font-size--xs, 0.8125rem);
+    line-height: 1.4;
+    min-width: 0;
+  }
+
+  .section--full-width > .product-breadcrumbs {
+    padding-inline: var(--page-margin);
+  }
+
+  .product-breadcrumbs__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .product-breadcrumbs__item {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .product-breadcrumbs__link {
+    color: var(--color-foreground-muted, rgb(var(--color-foreground-rgb) / var(--opacity-70)));
+    text-decoration: none;
+    transition: color var(--animation-speed, 0.2s) var(--animation-easing, ease);
+  }
+
+  .product-breadcrumbs__link:hover {
+    color: var(--color-foreground);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .product-breadcrumbs__separator {
+    display: inline-flex;
+    align-items: center;
+    color: var(--color-foreground-muted, rgb(var(--color-foreground-rgb) / var(--opacity-60)));
+    flex-shrink: 0;
+  }
+
+  [dir='rtl'] .product-breadcrumbs__separator svg {
+    transform: scaleX(-1);
+  }
+
+  .product-breadcrumbs__current {
+    color: var(--color-foreground);
+    overflow-wrap: break-word;
+  }
+{% endstylesheet %}

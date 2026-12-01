@@ -453,6 +453,39 @@
       "default": true
     },
     {
+      "type": "checkbox",
+      "id": "show_breadcrumbs",
+      "label": "Show breadcrumbs",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "breadcrumb_collection_fallback",
+      "label": "Default collection link",
+      "options": [
+        {
+          "value": "all_products",
+          "label": "All Products"
+        },
+        {
+          "value": "first_collection",
+          "label": "Product's first collection"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        }
+      ],
+      "default": "all_products",
+      "visible_if": "{{ section.settings.show_breadcrumbs }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_share_button",
+      "label": "Show share button next to title",
+      "default": true
+    },
+    {
       "type": "color",
       "id": "background_color",
       "label": "t:settings.background_color",

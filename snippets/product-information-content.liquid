@@ -94,6 +94,13 @@
     {% assign product_href = '#ProductInformation-' | append: section_id %}
     {% render 'skip-to-content-link', href: product_href, text: 'accessibility.skip_to_product_info' %}
   {% endif %}
+  {% if request.page_type == 'product' and settings.show_breadcrumbs != false %}
+    {% render 'product-breadcrumbs',
+      product: product,
+      current_collection: collection,
+      collection_fallback: settings.breadcrumb_collection_fallback
+    %}
+  {% endif %}
   <product-component
     class="{{ product_grid_class }}"
     data-product-grid-content
