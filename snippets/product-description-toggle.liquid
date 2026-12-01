@@ -1,0 +1,156 @@
+{% doc %}
+  Wraps the PDP product description in a collapsible container clamped to a configured
+  number of lines with a smooth Show more / Show less toggle.
+
+  @param {string} content - Rendered description block markup
+  @param {number} [max_lines] - Maximum visible lines when collapsed (default 7)
+  @param {string} [id_suffix] - Unique ID suffix for aria-controls
+
+  @example
+  {% capture description_markup %}
+    {% render 'text', block: block %}
+  {% endcapture %}
+  {% render 'product-description-toggle', content: description_markup, max_lines: 7, id_suffix: block.id %}
+{% enddoc %}
+
+{% liquid
+  assign clamped_lines = max_lines | default: 7
+  assign region_suffix = id_suffix | default: section.id | default: 'description'
+%}
+
+<script
+  src="{{ 'product-description-toggle.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+
+<product-description-toggle
+  class="product-description-toggle"
+  data-expanded="false"
+  data-overflows="false"
+  data-max-lines="{{ clamped_lines }}"
+  style="--description-max-lines: {{ clamped_lines }};"
+>
+  <div
+    id="ProductDescriptionContent-{{ region_suffix }}"
+    class="product-description-toggle__content"
+    ref="content"
+  >
+    {{ content }}
+  </div>
+
+  <button
+    type="button"
+    class="button-unstyled product-description-toggle__button"
+    ref="toggleButton"
+    aria-expanded="false"
+    aria-controls="ProductDescriptionContent-{{ region_suffix }}"
+    on:click="/toggle"
+    hidden
+  >
+    <span class="product-description-toggle__label product-description-toggle__label--more">
+      {{- 'actions.show_more' | t -}}
+    </span>
+    <span class="product-description-toggle__label product-description-toggle__label--less">
+      {{- 'actions.show_less' | t -}}
+    </span>
+    <svg
+      class="product-description-toggle__chevron"
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <polyline points="6 9 12 15 18 9"></polyline>
+    </svg>
+  </button>
+</product-description-toggle>
+
+{% stylesheet %}
+  .product-description-toggle {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .product-description-toggle__content {
+    position: relative;
+    overflow: hidden;
+    max-height: calc(var(--description-max-lines, 7) * 1.7em);
+  }
+
+  .product-description-toggle .text-block.rte,
+  .product-description-toggle .text-block.rte > * {
+    line-height: 1.7;
+  }
+
+  .product-description-toggle[data-expanded='true'] .product-description-toggle__content {
+    max-height: none;
+  }
+
+  .product-description-toggle__content::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    height: 2.5rem;
+    background: linear-gradient(to bottom, rgb(var(--color-background-rgb, 255 255 255) / 0), var(--color-background, #ffffff));
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  .product-description-toggle[data-overflows='true'][data-expanded='false'] .product-description-toggle__content::after {
+    opacity: 1;
+  }
+
+  .product-description-toggle__button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-block-start: var(--margin-xs, 0.5rem);
+    padding: 0.25rem 0;
+    font-family: var(--font-subheading--family);
+    font-weight: var(--font-subheading--weight, 500);
+    font-size: var(--font-size--sm, 0.875rem);
+    color: var(--color-foreground);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+    transition: color var(--animation-speed, 0.2s) var(--animation-easing, ease);
+  }
+
+  .product-description-toggle__button[hidden] {
+    display: none;
+  }
+
+  .product-description-toggle__button:hover {
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-70));
+  }
+
+  .product-description-toggle[data-expanded='true'] .product-description-toggle__label--more,
+  .product-description-toggle[data-expanded='false'] .product-description-toggle__label--less {
+    display: none;
+  }
+
+  .product-description-toggle__chevron {
+    flex-shrink: 0;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .product-description-toggle[data-expanded='true'] .product-description-toggle__chevron {
+    transform: rotate(180deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .product-description-toggle__content::after,
+    .product-description-toggle__chevron {
+      transition: none;
+    }
+  }
+{% endstylesheet %}

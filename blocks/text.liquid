@@ -2,8 +2,18 @@
 
 {% liquid
   assign show_pdp_share = false
-  if request.page_type == 'product' and closest.product != blank and block.settings.text contains '<h1' and section.settings.show_share_button
-    assign show_pdp_share = true
+  assign show_pdp_description_toggle = false
+
+  if request.page_type == 'product' and closest.product != blank
+    if block.settings.text contains '<h1' and section.settings.show_share_button
+      assign show_pdp_share = true
+    elsif section.settings.show_description_toggle and closest.product.description != blank
+      assign block_text_stripped = block.settings.text | strip
+      assign product_desc_stripped = closest.product.description | strip
+      if block_text_stripped == product_desc_stripped
+        assign show_pdp_description_toggle = true
+      endif
+    endif
   endif
 %}
 
@@ -12,6 +22,15 @@
     {% render 'text', block: block %}
     {% render 'product-share', product: closest.product, id_suffix: block.id %}
   </div>
+{% elsif show_pdp_description_toggle %}
+  {% capture description_markup %}
+    {% render 'text', block: block %}
+  {% endcapture %}
+  {% render 'product-description-toggle',
+    content: description_markup,
+    max_lines: section.settings.description_max_lines,
+    id_suffix: block.id
+  %}
 {% else %}
   {% render 'text', block: block %}
 {% endif %}

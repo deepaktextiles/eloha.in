@@ -497,6 +497,22 @@
       "default": true
     },
     {
+      "type": "checkbox",
+      "id": "show_description_toggle",
+      "label": "Collapse long product description",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "description_max_lines",
+      "label": "Description visible lines",
+      "min": 3,
+      "max": 15,
+      "step": 1,
+      "default": 7,
+      "visible_if": "{{ section.settings.show_description_toggle }}"
+    },
+    {
       "type": "color",
       "id": "background_color",
       "label": "t:settings.background_color",
