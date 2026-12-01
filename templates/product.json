@@ -527,6 +527,9 @@
         "limit_details_width": true,
         "gap": 16,
         "enable_sticky_add_to_cart": true,
+        "show_breadcrumbs": true,
+        "breadcrumb_collection_fallback": "all_products",
+        "show_share_button": true,
         "background_color": "{{ settings.color_palette.background }}",
         "padding-block-start": 0,
         "padding-block-end": 0

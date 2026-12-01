@@ -368,6 +368,14 @@ p:empty {
   grid-column: 2;
 }
 
+/* Constrain PDP page-width sections to 1440px */
+main[data-template^='product'] .section--page-width {
+  --page-content-width: calc(var(--pdp-max-width, 1440px) - (var(--page-margin) * 2));
+  --page-width: var(--pdp-max-width, 1440px);
+  max-width: var(--pdp-max-width, 1440px);
+  margin-inline: auto;
+}
+
 /* For full-width sections, content spans all columns */
 .section--full-width > * {
   grid-column: 1 / -1;

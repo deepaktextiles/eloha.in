@@ -408,6 +408,17 @@
       "default": "content-center-aligned"
     },
     {
+      "type": "range",
+      "id": "pdp_max_width",
+      "label": "Page max width",
+      "min": 1000,
+      "max": 1920,
+      "step": 20,
+      "unit": "px",
+      "default": 1440,
+      "visible_if": "{{ section.settings.content_width == 'content-center-aligned' }}"
+    },
+    {
       "type": "select",
       "id": "desktop_media_position",
       "label": "t:settings.media_position",
