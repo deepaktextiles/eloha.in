@@ -23,6 +23,10 @@
     --pbs-radius: {{ section.settings.border_radius | default: 0 }}px;
     --pbs-desktop-ratio: {{ desktop_ratio }};
     --pbs-mobile-ratio: {{ mobile_ratio }};
+    --pbs-title-color: {{ section.settings.title_color | default: '#ffffff' }};
+    --pbs-desc-bg: {{ section.settings.description_bg_color | default: '#ffffff' }};
+    --pbs-desc-color: {{ section.settings.description_text_color | default: '#2f281f' }};
+    --pbs-overlay-opacity: {{ section.settings.overlay_opacity | default: 20 | divided_by: 100.0 }};
   "
 >
   <div class="promo-banner-slider__container">
@@ -49,10 +53,16 @@
                 assign mobile_img = block.settings.mobile_image
                 assign fallback_img = desktop_img | default: mobile_img
                 assign slide_link = block.settings.link
-                assign slide_alt = block.settings.alt_text | default: fallback_img.alt | default: section.settings.heading | default: 'Promotional banner' | escape
+                assign slide_title = block.settings.title | strip
+                assign slide_description = block.settings.description | strip
+                assign has_overlay_copy = false
+                if slide_title != blank or slide_description != blank
+                  assign has_overlay_copy = true
+                endif
+                assign slide_alt = block.settings.alt_text | default: slide_title | default: fallback_img.alt | default: section.settings.heading | default: 'Promotional banner' | escape
               %}
               <div
-                class="swiper-slide promo-banner-slider__slide"
+                class="swiper-slide promo-banner-slider__slide{% if has_overlay_copy %} promo-banner-slider__slide--has-copy{% endif %}"
                 data-slide-index="{{ forloop.index0 }}"
                 {{ block.shopify_attributes }}
               >
@@ -129,6 +139,18 @@
                       <polyline points="21 15 16 10 5 21"></polyline>
                     </svg>
                     <span>Banner Slide {{ forloop.index }} — Upload desktop or mobile image in Customize</span>
+                  </div>
+                {% endif %}
+
+                {% if has_overlay_copy %}
+                  <div class="promo-banner-slider__scrim" aria-hidden="true"></div>
+                  <div class="promo-banner-slider__overlay promo-banner-slider__overlay--{{ section.settings.content_alignment | default: 'center' }}">
+                    {% if slide_title != blank %}
+                      <h3 class="promo-banner-slider__slide-title">{{ slide_title | escape }}</h3>
+                    {% endif %}
+                    {% if slide_description != blank %}
+                      <p class="promo-banner-slider__slide-description">{{ slide_description | escape }}</p>
+                    {% endif %}
                   </div>
                 {% endif %}
 
@@ -236,9 +258,78 @@
 
   .promo-banner-slider__link,
   .promo-banner-slider__picture {
+    position: relative;
     display: block;
     width: 100%;
     line-height: 0;
+  }
+
+  .promo-banner-slider__slide--has-copy .promo-banner-slider__img {
+    min-height: 190px;
+  }
+
+  .promo-banner-slider__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background-color: rgb(0 0 0 / var(--pbs-overlay-opacity, 0.2));
+    pointer-events: none;
+  }
+
+  .promo-banner-slider__overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(8px, 1.3vw, 14px);
+    padding: clamp(14px, 3vw, 32px) clamp(44px, 6vw, 72px);
+    pointer-events: none;
+  }
+
+  .promo-banner-slider__overlay--center {
+    align-items: center;
+    text-align: center;
+  }
+
+  .promo-banner-slider__overlay--left {
+    align-items: flex-start;
+    text-align: start;
+  }
+
+  .promo-banner-slider__overlay--right {
+    align-items: flex-end;
+    text-align: end;
+  }
+
+  .promo-banner-slider__slide-title {
+    margin: 0;
+    font-family: var(--font-heading--family);
+    font-weight: 800;
+    font-size: clamp(1.625rem, 4.5vw, 3.5rem);
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--pbs-title-color, #ffffff);
+    text-shadow: 0 2px 14px rgb(0 0 0 / 0.35);
+    max-width: min(92%, 900px);
+  }
+
+  .promo-banner-slider__slide-description {
+    margin: 0;
+    display: inline-block;
+    background-color: var(--pbs-desc-bg, #ffffff);
+    color: var(--pbs-desc-color, #2f281f);
+    padding: clamp(6px, 0.9vw, 10px) clamp(14px, 2.4vw, 30px);
+    font-family: var(--font-subheading--family, var(--font-body--family));
+    font-weight: 700;
+    font-size: clamp(0.75rem, 1.75vw, 1.35rem);
+    line-height: 1.25;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    max-width: min(92%, 820px);
+    box-shadow: 0 2px 12px rgb(0 0 0 / 0.14);
   }
 
   .promo-banner-slider__img {
@@ -610,6 +701,58 @@
       "default": 0
     },
     {
+      "type": "header",
+      "content": "Slide text overlay"
+    },
+    {
+      "type": "select",
+      "id": "content_alignment",
+      "label": "Text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Image darken overlay (when text is set)",
+      "min": 0,
+      "max": 60,
+      "step": 5,
+      "unit": "%",
+      "default": 20
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Slide title color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "description_bg_color",
+      "label": "Description box background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "description_text_color",
+      "label": "Description box text color",
+      "default": "#2f281f"
+    },
+    {
       "type": "color",
       "id": "background_color",
       "label": "Background color",
@@ -650,6 +793,16 @@
           "type": "image_picker",
           "id": "mobile_image",
           "label": "Mobile banner image (optional)"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title"
+        },
+        {
+          "type": "text",
+          "id": "description",
+          "label": "Description"
         },
         {
           "type": "text",

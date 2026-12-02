@@ -799,7 +799,10 @@
       "blocks": {
         "slide_1": {
           "type": "slide",
-          "settings": {}
+          "settings": {
+            "title": "TROUSERS",
+            "description": "BECAUSE JEANS CAN'T DO EVERYTHING"
+          }
         },
         "slide_2": {
           "type": "slide",
@@ -822,6 +825,11 @@
         "show_arrows": true,
         "show_dots": true,
         "border_radius": 0,
+        "content_alignment": "center",
+        "overlay_opacity": 20,
+        "title_color": "#ffffff",
+        "description_bg_color": "#ffffff",
+        "description_text_color": "#2f281f",
         "background_color": "transparent",
         "padding_block_start": 16,
         "padding_block_end": 16
