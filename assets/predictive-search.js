@@ -52,7 +52,8 @@ class PredictiveSearchComponent extends Component {
     if (dialog) {
       document.addEventListener('keydown', this.#handleKeyboardShortcut, { signal });
       dialog.addEventListener(DialogCloseEvent.eventName, this.#handleDialogClose, { signal });
-      dialog.addEventListener(DialogOpenEvent.eventName, this.#handleDialogOpen, { signal, once: true });
+      dialog.addEventListener(DialogOpenEvent.eventName, this.#handleDialogOpen, { signal });
+      window.addEventListener('resize', this.#updateModalTopOffset, { signal });
 
       this.addEventListener('click', this.#handleModalClick, { signal });
     }
@@ -106,9 +107,32 @@ class PredictiveSearchComponent extends Component {
   };
 
   #handleDialogOpen = () => {
+    this.#updateModalTopOffset();
+
     if (!this.#emptyStateLoaded && RecentlyViewed.getProducts().length > 0) {
       this.#loadEmptyState();
     }
+  };
+
+  /**
+   * Aligns the full-screen search modal directly below the visible site header.
+   */
+  #updateModalTopOffset = () => {
+    const panel = this.dialog?.refs?.dialog;
+    if (!(panel instanceof HTMLElement)) return;
+
+    const header = document.querySelector('#header-component') || document.querySelector('#header-group');
+    let topOffset = 0;
+
+    if (header instanceof HTMLElement) {
+      const rect = header.getBoundingClientRect();
+      if (rect.bottom > 0) {
+        topOffset = Math.round(rect.bottom);
+      }
+    }
+
+    panel.style.setProperty('--search-modal-top', `${topOffset}px`);
+    panel.dataset.hasHeaderOffset = topOffset > 0 ? 'true' : 'false';
   };
 
   #loadEmptyState() {
@@ -280,6 +304,43 @@ class PredictiveSearchComponent extends Component {
   }, 100);
 
   /**
+   * Applies a popular search term pill click into the search input and fetches matching results.
+   * @param {MouseEvent} event - The click event from a popular choice button.
+   */
+  selectPopularQuery = (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    const button = target.closest('[data-query]');
+    if (!(button instanceof HTMLButtonElement)) return;
+
+    const searchTerm = button.dataset.query?.trim();
+    if (!searchTerm) return;
+
+    this.#syncPopularQueryButtons(searchTerm);
+    this.refs.searchInput.value = searchTerm;
+    this.refs.searchInput.focus({ preventScroll: true });
+    this.#currentIndex = -1;
+    this.#showResetButton();
+    this.#getSearchResults(searchTerm);
+  };
+
+  /**
+   * Updates aria-pressed state on popular search term pills.
+   * @param {string} activeTerm - Currently active search term, or empty string to clear.
+   */
+  #syncPopularQueryButtons(activeTerm) {
+    const buttons = this.querySelectorAll('[data-query]');
+    const normalizedActive = activeTerm.trim().toLowerCase();
+
+    for (const button of buttons) {
+      if (!(button instanceof HTMLButtonElement)) continue;
+      const query = (button.dataset.query || '').trim().toLowerCase();
+      button.setAttribute('aria-pressed', normalizedActive !== '' && query === normalizedActive ? 'true' : 'false');
+    }
+  }
+
+  /**
    * Debounce the search handler to fetch and display search results based on the input value.
    * Reset the current selection index and close results if the search term is empty.
    */
@@ -289,6 +350,7 @@ class PredictiveSearchComponent extends Component {
 
     const searchTerm = this.refs.searchInput.value.trim();
     this.#currentIndex = -1;
+    this.#syncPopularQueryButtons(searchTerm);
 
     if (!searchTerm.length) {
       this.#resetSearch();
@@ -407,6 +469,7 @@ class PredictiveSearchComponent extends Component {
 
     this.#currentIndex = -1;
     searchInput.value = '';
+    this.#syncPopularQueryButtons('');
     this.#hideResetButton();
 
     const abortController = this.#createAbortController();

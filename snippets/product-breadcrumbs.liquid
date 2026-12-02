@@ -1,9 +1,10 @@
 {% doc %}
-  Renders accessible breadcrumb navigation at the top of product pages.
+  Renders accessible breadcrumb navigation at the top of product and collection pages.
 
-  @param {product} product - Product resource
-  @param {collection} [current_collection] - Active collection context when navigated via a collection URL
-  @param {string} [collection_fallback] - Fallback when no active collection ('all_products', 'first_collection', 'none')
+  @param {product} [product] - Product resource
+  @param {collection} [current_collection] - Active collection context
+  @param {string} [collection_fallback] - Fallback when no active collection on product pages ('all_products', 'first_collection', 'none')
+  @param {object} [active_tags] - Active collection filter tags (`current_tags`) when rendering a tagged collection page
 
   @example
   {% render 'product-breadcrumbs',
@@ -25,22 +26,29 @@
   if current_collection != blank
     assign crumb_collection_title = current_collection.title
     assign crumb_collection_url = current_collection.url
-  elsif fallback_mode == 'first_collection'
-    for candidate in product.collections
-      if candidate.handle != 'all'
-        assign crumb_collection_title = candidate.title
-        assign crumb_collection_url = candidate.url
-        break
-      endif
-    endfor
+  elsif product != blank
+    if fallback_mode == 'first_collection'
+      for candidate in product.collections
+        if candidate.handle != 'all'
+          assign crumb_collection_title = candidate.title
+          assign crumb_collection_url = candidate.url
+          break
+        endif
+      endfor
 
-    if crumb_collection_title == blank
+      if crumb_collection_title == blank
+        assign crumb_collection_title = all_collection_title
+        assign crumb_collection_url = all_collection_url
+      endif
+    elsif fallback_mode == 'all_products'
       assign crumb_collection_title = all_collection_title
       assign crumb_collection_url = all_collection_url
     endif
-  elsif fallback_mode == 'all_products'
-    assign crumb_collection_title = all_collection_title
-    assign crumb_collection_url = all_collection_url
+  endif
+
+  assign has_tags = false
+  if product == blank and active_tags != blank and active_tags.size > 0
+    assign has_tags = true
   endif
 %}
 
@@ -56,10 +64,31 @@
           <polyline points="9 18 15 12 9 6"></polyline>
         </svg>
       </li>
-      <li class="product-breadcrumbs__item">
-        <a href="{{ crumb_collection_url }}" class="product-breadcrumbs__link">
-          {{- crumb_collection_title | escape -}}
-        </a>
+      {%- if product != blank or has_tags -%}
+        <li class="product-breadcrumbs__item">
+          <a href="{{ crumb_collection_url }}" class="product-breadcrumbs__link">
+            {{- crumb_collection_title | escape -}}
+          </a>
+        </li>
+      {%- else -%}
+        <li class="product-breadcrumbs__item product-breadcrumbs__item--current">
+          <span class="product-breadcrumbs__current" aria-current="page">
+            {{- crumb_collection_title | escape -}}
+          </span>
+        </li>
+      {%- endif -%}
+    {%- endif -%}
+
+    {%- if has_tags -%}
+      <li class="product-breadcrumbs__separator" aria-hidden="true">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </li>
+      <li class="product-breadcrumbs__item product-breadcrumbs__item--current">
+        <span class="product-breadcrumbs__current" aria-current="page">
+          {{- active_tags | join: ' + ' | escape -}}
+        </span>
       </li>
     {%- endif -%}
 

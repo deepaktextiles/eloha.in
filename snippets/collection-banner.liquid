@@ -1,0 +1,202 @@
+{% doc %}
+  Renders a promotional collection banner above the product grid in the collection right column.
+
+  @param {object} section - Collection section object containing banner settings
+  @param {collection} [collection] - Current collection resource
+  @param {string} [position] - Placement mode ('top' or 'above_grid')
+
+  @example
+  {% capture collection_banner %}
+    {% render 'collection-banner', section: section, collection: collection, position: 'top' %}
+  {% endcapture %}
+{% enddoc %}
+
+{% liquid
+  assign show_banner = section.settings.show_collection_banner
+  if show_banner == nil
+    assign show_banner = true
+  endif
+
+  assign desktop_image = blank
+  assign mobile_image = section.settings.banner_image_mobile
+  assign image_source = section.settings.banner_image_source | default: 'collection_with_fallback'
+
+  if show_banner
+    case image_source
+      when 'custom'
+        assign desktop_image = section.settings.banner_image
+      when 'collection'
+        if collection != blank
+          assign desktop_image = collection.image
+        endif
+      else
+        if collection != blank and collection.image != blank
+          assign desktop_image = collection.image
+        else
+          assign desktop_image = section.settings.banner_image
+        endif
+    endcase
+  endif
+
+  if desktop_image == blank and mobile_image != blank
+    assign desktop_image = mobile_image
+  endif
+
+  assign has_mobile_override = false
+  if mobile_image != blank and desktop_image != blank and mobile_image.id != desktop_image.id
+    assign has_mobile_override = true
+  endif
+
+  assign aspect_ratio = section.settings.banner_aspect_ratio | default: 'auto'
+  assign border_radius = section.settings.banner_border_radius | default: 0
+  assign banner_link = section.settings.banner_link
+  assign banner_position = position | default: section.settings.banner_position | default: 'top'
+%}
+
+{% if show_banner and desktop_image != blank %}
+  {% liquid
+    assign desktop_alt = desktop_image.alt | default: collection.title | default: 'Collection banner' | escape
+    assign mobile_alt = mobile_image.alt | default: desktop_alt | escape
+  %}
+  <div
+    class="collection-banner collection-banner--{{ banner_position }}{% if aspect_ratio != 'auto' %} collection-banner--fixed-ratio{% endif %}"
+    style="
+      --collection-banner-radius: {{ border_radius }}px;
+      {% if aspect_ratio != 'auto' %}--collection-banner-ratio: {{ aspect_ratio }};{% endif %}
+    "
+  >
+    {%- if banner_link != blank -%}
+      <a href="{{ banner_link }}" class="collection-banner__link" aria-label="{{ desktop_alt }}">
+    {%- endif -%}
+
+    {{
+      desktop_image
+      | image_url: width: 1600
+      | image_tag:
+        loading: 'eager',
+        decoding: 'async',
+        class: 'collection-banner__img collection-banner__img--desktop',
+        alt: desktop_alt,
+        widths: '600, 900, 1200, 1600',
+        sizes: '(max-width: 749px) 100vw, 75vw'
+    }}
+
+    {%- if has_mobile_override -%}
+      {{
+        mobile_image
+        | image_url: width: 900
+        | image_tag:
+          loading: 'eager',
+          decoding: 'async',
+          class: 'collection-banner__img collection-banner__img--mobile',
+          alt: mobile_alt,
+          widths: '400, 600, 900',
+          sizes: '100vw'
+      }}
+    {%- endif -%}
+
+    {%- if banner_link != blank -%}
+      </a>
+    {%- endif -%}
+  </div>
+{% elsif show_banner and request.design_mode %}
+  <div
+    class="collection-banner collection-banner--{{ banner_position }} collection-banner--placeholder"
+    style="--collection-banner-radius: {{ border_radius }}px;"
+  >
+    <div class="collection-banner__placeholder-inner">
+      <svg
+        width="32"
+        height="32"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.3"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+        <polyline points="21 15 16 10 5 21"></polyline>
+      </svg>
+      <span>{{ 'content.placeholder_image' | t }}</span>
+    </div>
+  </div>
+{% endif %}
+
+{% stylesheet %}
+  .collection-banner {
+    width: 100%;
+    overflow: hidden;
+    border-radius: var(--collection-banner-radius, 0px);
+    margin-block-end: var(--product-grid-gap-mobile, 12px);
+    background-color: rgb(var(--color-foreground-rgb) / var(--opacity-5, 0.05));
+  }
+
+  @media screen and (min-width: 750px) {
+    .collection-banner {
+      margin-block-end: var(--product-grid-gap-desktop, 16px);
+    }
+
+    .collection-banner--top {
+      grid-column: column-1 / column-12;
+    }
+
+    .collection-wrapper--grid-full-width .collection-banner--top {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .collection-banner--fixed-ratio {
+    aspect-ratio: var(--collection-banner-ratio);
+  }
+
+  .collection-banner__link {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .collection-banner__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+  }
+
+  .collection-banner--fixed-ratio .collection-banner__img {
+    height: 100%;
+  }
+
+  .collection-banner__img--mobile {
+    display: none;
+  }
+
+  @media screen and (max-width: 749px) {
+    .collection-banner:has(.collection-banner__img--mobile) .collection-banner__img--desktop {
+      display: none;
+    }
+
+    .collection-banner:has(.collection-banner__img--mobile) .collection-banner__img--mobile {
+      display: block;
+    }
+  }
+
+  .collection-banner--placeholder {
+    border: 1px dashed rgb(var(--color-foreground-rgb) / var(--opacity-20, 0.2));
+  }
+
+  .collection-banner__placeholder-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 160px;
+    padding: 1.5rem;
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-60, 0.6));
+    font-size: var(--font-size--sm, 0.875rem);
+    text-align: center;
+  }
+{% endstylesheet %}

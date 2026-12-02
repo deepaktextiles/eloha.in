@@ -46,6 +46,15 @@
     <div
       class="collection-wrapper grid gap-style{% if section.settings.product_grid_width == 'full-width' %} collection-wrapper--grid-full-width{% endif %}"
     >
+      {% assign banner_position = section.settings.banner_position | default: 'top' %}
+      {% capture collection_banner %}
+        {% render 'collection-banner', section: section, collection: collection, position: banner_position %}
+      {% endcapture %}
+
+      {% if banner_position == 'top' %}
+        {{ collection_banner }}
+      {% endif %}
+
       {% content_for 'block',
         type: 'filters',
         id: 'filters',
@@ -79,8 +88,15 @@
           {% endfor %}
         {% endcapture %}
 
+        {% if banner_position == 'above_grid' %}
+          {% assign grid_banner = collection_banner %}
+        {% else %}
+          {% assign grid_banner = blank %}
+        {% endif %}
+
         {% render 'product-grid',
           section: section,
+          banner: grid_banner,
           children: children,
           products: collection.products,
           paginate: paginate,
@@ -267,6 +283,109 @@
       "step": 1,
       "unit": "px",
       "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Collection banner"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_collection_banner",
+      "label": "Show collection banner",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "banner_position",
+      "label": "Banner position",
+      "options": [
+        {
+          "value": "top",
+          "label": "Top (above filters & sort)"
+        },
+        {
+          "value": "above_grid",
+          "label": "Right column (above product grid)"
+        }
+      ],
+      "default": "top",
+      "visible_if": "{{ section.settings.show_collection_banner }}"
+    },
+    {
+      "type": "select",
+      "id": "banner_image_source",
+      "label": "Banner image source",
+      "options": [
+        {
+          "value": "collection_with_fallback",
+          "label": "Collection image (with custom fallback)"
+        },
+        {
+          "value": "custom",
+          "label": "Custom banner image"
+        },
+        {
+          "value": "collection",
+          "label": "Collection image only"
+        }
+      ],
+      "default": "collection_with_fallback",
+      "visible_if": "{{ section.settings.show_collection_banner }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "banner_image",
+      "label": "Banner image",
+      "info": "Shown when using custom banner or when a collection has no image",
+      "visible_if": "{{ section.settings.show_collection_banner and section.settings.banner_image_source != 'collection' }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "banner_image_mobile",
+      "label": "Mobile banner image (optional)",
+      "visible_if": "{{ section.settings.show_collection_banner }}"
+    },
+    {
+      "type": "url",
+      "id": "banner_link",
+      "label": "Banner link (optional)",
+      "visible_if": "{{ section.settings.show_collection_banner }}"
+    },
+    {
+      "type": "select",
+      "id": "banner_aspect_ratio",
+      "label": "Banner aspect ratio",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Adapt to image"
+        },
+        {
+          "value": "21 / 6",
+          "label": "Ultra-wide (21:6)"
+        },
+        {
+          "value": "16 / 5",
+          "label": "Wide banner (16:5)"
+        },
+        {
+          "value": "16 / 9",
+          "label": "Landscape (16:9)"
+        }
+      ],
+      "default": "auto",
+      "visible_if": "{{ section.settings.show_collection_banner }}"
+    },
+    {
+      "type": "range",
+      "id": "banner_border_radius",
+      "label": "Banner corner radius",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 0,
+      "visible_if": "{{ section.settings.show_collection_banner }}"
     }
   ],
   "presets": []

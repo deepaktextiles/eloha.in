@@ -1902,6 +1902,25 @@
         "info": "t:settings.empty_state_collection_info"
       },
       {
+        "type": "text",
+        "id": "popular_searches_heading",
+        "label": "Popular searches heading",
+        "default": "Popular choices"
+      },
+      {
+        "type": "textarea",
+        "id": "popular_search_terms",
+        "label": "Popular search terms",
+        "info": "Enter search terms separated by commas or new lines for the left sidebar.",
+        "default": "Kurta Sets, Ethnic Sets, Kurtas, Anarkali, Suits, Festive Wear"
+      },
+      {
+        "type": "text",
+        "id": "recommended_searches_heading",
+        "label": "Recommended heading",
+        "default": "Recommended for you"
+      },
+      {
         "type": "header",
         "content": "t:names.predictive_search"
       },

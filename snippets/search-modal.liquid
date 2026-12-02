@@ -114,25 +114,80 @@
         </div>
 
         <div class="predictive-search-form__content-wrapper">
-          <div
-            class="predictive-search-form__content"
-            ref="predictiveSearchResults"
-            on:click="/handleModalClick"
-          >
-            {% render 'predictive-search-empty-state',
-              load_empty_state: true,
-              shadow_opacity: 0.1,
-              products_test_id: 'products-list-default--modal'
-            %}
-          </div>
+          <div class="predictive-search-modal__body">
+            {% liquid
+              assign popular_heading = settings.popular_searches_heading | default: 'Popular choices'
+              assign raw_terms = settings.popular_search_terms | default: '' | newline_to_br | replace: '<br />', ',' | replace: '<br>', ','
+              assign raw_terms_list = raw_terms | split: ','
+              assign popular_terms = ''
+              for raw_term in raw_terms_list
+                assign clean_term = raw_term | strip
+                if clean_term != blank
+                  if popular_terms != blank
+                    assign popular_terms = popular_terms | append: '||'
+                  endif
+                  assign popular_terms = popular_terms | append: clean_term
+                endif
+              endfor
 
-          <div class="predictive-search-form__footer">
-            <button
-              class="button predictive-search__search-button"
-              ref="viewAllButton"
-            >
-              {{ 'content.search_results_view_all' | t }}
-            </button>
+              if popular_terms == blank
+                for col in collections limit: 8
+                  if col.handle != 'all' and col.handle != 'frontpage' and col.title != blank
+                    if popular_terms != blank
+                      assign popular_terms = popular_terms | append: '||'
+                    endif
+                    assign popular_terms = popular_terms | append: col.title
+                  endif
+                endfor
+              endif
+
+              assign popular_terms_array = popular_terms | split: '||'
+            %}
+
+            {% if popular_terms_array.size > 0 %}
+              <aside
+                class="predictive-search-popular"
+                aria-label="{{ popular_heading | escape }}"
+              >
+                <h3 class="predictive-search-popular__heading">{{ popular_heading | escape }}</h3>
+                <div class="predictive-search-popular__list">
+                  {% for term in popular_terms_array %}
+                    <button
+                      type="button"
+                      class="predictive-search-popular__pill"
+                      data-query="{{ term | escape }}"
+                      aria-pressed="false"
+                      on:click="/selectPopularQuery"
+                    >
+                      {{- term | escape -}}
+                    </button>
+                  {% endfor %}
+                </div>
+              </aside>
+            {% endif %}
+
+            <div class="predictive-search-modal__main">
+              <div
+                class="predictive-search-form__content"
+                ref="predictiveSearchResults"
+                on:click="/handleModalClick"
+              >
+                {% render 'predictive-search-empty-state',
+                  load_empty_state: true,
+                  shadow_opacity: 0.1,
+                  products_test_id: 'products-list-default--modal'
+                %}
+              </div>
+
+              <div class="predictive-search-form__footer">
+                <button
+                  class="button predictive-search__search-button"
+                  ref="viewAllButton"
+                >
+                  {{ 'content.search_results_view_all' | t }}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </form>
@@ -515,5 +570,296 @@
   .predictive-search__close-modal-button:hover {
     --button-color: var(--color-foreground);
     --button-background-color: transparent;
+  }
+
+  /* Full-screen two-column predictive search modal overrides */
+  .search-modal__content,
+  .dialog-modal.search-modal__content {
+    --modal-top-margin: 0px;
+    --modal-width: 100vw;
+
+    position: fixed;
+    top: var(--search-modal-top, var(--header-group-height, var(--header-height, 0px)));
+    bottom: 0;
+    inset-inline: 0;
+    width: 100vw;
+    max-width: 100vw;
+    height: calc(100dvh - var(--search-modal-top, var(--header-group-height, var(--header-height, 0px))));
+    max-height: calc(100dvh - var(--search-modal-top, var(--header-group-height, var(--header-height, 0px))));
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    overflow: hidden;
+    background-color: var(--color-background, #ffffff);
+  }
+
+  .search-modal__content::backdrop,
+  .dialog-modal[open].search-modal__content::backdrop {
+    background: transparent;
+    backdrop-filter: none;
+    animation: none;
+  }
+
+  .dialog-modal[open].search-modal__content {
+    border-radius: 0;
+    transform-origin: top center;
+    animation: search-modal-slide-down 260ms var(--ease-out-quad, cubic-bezier(0.25, 0.46, 0.45, 0.94)) forwards;
+  }
+
+  .dialog-modal.search-modal__content.dialog-closing {
+    animation: search-modal-slide-up 200ms var(--ease-out-quad, cubic-bezier(0.25, 0.46, 0.45, 0.94)) forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dialog-modal[open].search-modal__content,
+    .dialog-modal.search-modal__content.dialog-closing {
+      animation-duration: 1ms;
+    }
+  }
+
+  @keyframes search-modal-slide-down {
+    from {
+      opacity: 0;
+      transform: translateY(-16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes search-modal-slide-up {
+    from {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(-16px);
+    }
+  }
+
+  .search-modal__content predictive-search-component {
+    height: 100%;
+    align-items: stretch;
+  }
+
+  .search-modal__content .predictive-search-form {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .dialog-modal.search-modal__content .predictive-search-form__header,
+  .dialog-modal.search-modal__content
+    .predictive-search-form__header:has(.predictive-search-form__header-inner:focus-within) {
+    flex-shrink: 0;
+    padding-block: 10px;
+    padding-inline: clamp(16px, 2.2vw, 28px);
+    padding-block-start: max(10px, var(--safe-area-inset-top, 0px));
+    border-top: 1px solid rgb(var(--color-foreground-rgb) / var(--opacity-15, 0.15));
+    border-bottom: 1px solid rgb(var(--color-foreground-rgb) / var(--opacity-15, 0.15));
+    background-color: var(--color-background, #ffffff);
+  }
+
+  .dialog-modal.search-modal__content[data-has-header-offset='true'] .predictive-search-form__header,
+  .dialog-modal.search-modal__content[data-has-header-offset='true']
+    .predictive-search-form__header:has(.predictive-search-form__header-inner:focus-within) {
+    padding-block-start: 10px;
+  }
+
+  .search-modal__content .predictive-search-form__header::before {
+    content: none;
+  }
+
+  .search-modal__content .predictive-search-form__header-inner {
+    position: relative;
+    border: 0;
+    background: transparent;
+  }
+
+  .search-modal__content .predictive-search-form__header-inner:focus-within {
+    outline: none;
+  }
+
+  .search-modal__content .predictive-search__icon {
+    inset-inline-start: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 18px;
+    height: 18px;
+    pointer-events: none;
+  }
+
+  .search-modal__content .predictive-search__icon > svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .search-modal__content input.search-input {
+    padding-inline: 28px 8px;
+  }
+
+  .search-modal__content .predictive-search-form__content-wrapper {
+    position: relative;
+    top: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    height: auto;
+    border-radius: 0;
+    overflow: hidden;
+  }
+
+  .predictive-search-modal__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .predictive-search-popular {
+    flex-shrink: 0;
+    padding: 16px;
+    border-block-end: 1px solid rgb(var(--color-foreground-rgb) / var(--opacity-15, 0.15));
+    background-color: rgb(var(--color-foreground-rgb) / var(--opacity-5, 0.03));
+  }
+
+  .predictive-search-popular__heading {
+    margin: 0 0 12px;
+    font-family: var(--font-body--family);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-foreground);
+  }
+
+  .predictive-search-popular__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .predictive-search-popular__pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 12px;
+    border-radius: 4px;
+    border: 1px solid color-mix(in srgb, var(--color-primary-button-background, #a63160) 20%, transparent);
+    background-color: color-mix(in srgb, var(--color-primary-button-background, #a63160) 12%, var(--color-background, #ffffff));
+    color: var(--color-foreground);
+    font-family: var(--font-body--family);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    line-height: 1.2;
+    text-align: start;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 150ms ease;
+  }
+
+  .predictive-search-popular__pill:hover {
+    background-color: color-mix(in srgb, var(--color-primary-button-background, #a63160) 20%, var(--color-background, #ffffff));
+  }
+
+  .predictive-search-popular__pill:focus-visible {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: 2px;
+  }
+
+  .predictive-search-popular__pill[aria-pressed='true'] {
+    background-color: var(--color-primary-button-background, #a63160);
+    border-color: var(--color-primary-button-background, #a63160);
+    color: var(--color-primary-button-text, #ffffff);
+  }
+
+  .predictive-search-modal__main {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+    min-width: 0;
+  }
+
+  .search-modal__content .predictive-search-form__content {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    overflow: visible;
+    padding-block-end: var(--safe-area-inset-bottom, 16px);
+  }
+
+  .search-modal__content .predictive-search-results__inner {
+    padding: 18px 16px;
+  }
+
+  .search-modal__content .predictive-search-results__products {
+    padding-inline: 0;
+  }
+
+  .search-modal__content .predictive-search-results__wrapper.predictive-search-results__wrapper-queries,
+  .search-modal__content .predictive-search-results__resource-header {
+    padding-inline: 0;
+  }
+
+  .search-modal__content .predictive-search-results__title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-block-end: 14px;
+  }
+
+  .search-modal__content .predictive-search-results__wrapper-products {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .predictive-search-modal__body {
+      display: grid;
+      grid-template-columns: clamp(230px, 22vw, 300px) minmax(0, 1fr);
+      overflow: hidden;
+    }
+
+    .predictive-search-popular {
+      padding: clamp(20px, 2.5vw, 32px) clamp(18px, 2.2vw, 28px);
+      border-block-end: 0;
+      border-inline-end: 1px solid rgb(var(--color-foreground-rgb) / var(--opacity-15, 0.15));
+      overflow-y: auto;
+    }
+
+    .predictive-search-modal__main {
+      flex: initial;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .search-modal__content .predictive-search-form__content {
+      overflow-y: auto;
+      padding-block-end: 0;
+    }
+
+    .search-modal__content .predictive-search-results__inner {
+      padding: clamp(20px, 2.5vw, 32px) clamp(20px, 3vw, 36px);
+    }
+
+    .search-modal__content .predictive-search-results__wrapper-products {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+  }
+
+  @media screen and (min-width: 1024px) {
+    .search-modal__content .predictive-search-results__wrapper-products {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+    }
   }
 {% endstylesheet %}

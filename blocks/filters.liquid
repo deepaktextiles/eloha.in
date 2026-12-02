@@ -23,6 +23,14 @@
   fetchpriority="low"
 ></script>
 
+{% if block.settings.enable_sorting %}
+  <script
+    src="{{ 'mobile-sort-sheet.js' | asset_url }}"
+    type="module"
+    fetchpriority="low"
+  ></script>
+{% endif %}
+
 {%- liquid
   assign block_settings = block.settings
   assign products_count = results_size
@@ -144,11 +152,11 @@
 {% endif %}
 
 {% style %}
-  .facets-block-wrapper,
-  .facets-block-wrapper--vertical,
+  .facets-block-wrapper:not(#filters-drawer):not(#sort-drawer):not(.facets-mobile-bottom-bar),
+  .facets-block-wrapper--vertical:not(#filters-drawer):not(#sort-drawer):not(.facets-mobile-bottom-bar),
   .facets-controls-wrapper,
   .facets-toggle,
-  .color-custom-{{ block.id }} {
+  .color-custom-{{ block.id }}:not(#filters-drawer):not(#sort-drawer):not(.facets-mobile-bottom-bar) {
     {% if effective_bg == 'transparent' %}
       background-color: transparent !important;
       background: transparent !important;
@@ -160,15 +168,46 @@
   }
 
   {% if block_settings.text_color != blank %}
-    .facets-block-wrapper,
+    .facets-block-wrapper:not(#filters-drawer):not(#sort-drawer):not(.facets-mobile-bottom-bar),
     .facets-controls-wrapper,
     .facets-toggle,
-    .facets,
-    .color-custom-{{ block.id }} {
+    .facets:not(.facets--drawer),
+    .color-custom-{{ block.id }}:not(#filters-drawer):not(#sort-drawer):not(.facets-mobile-bottom-bar) {
       color: {{ block_settings.text_color }} !important;
       --color-foreground: {{ block_settings.text_color }};
     }
   {% endif %}
+
+  #filters-drawer,
+  #sort-drawer {
+    --color-background: {{ settings.drawer_background_color | default: '#ffffff' }};
+    --color-background-rgb: {{ settings.drawer_background_color.rgb | default: '255 255 255' }};
+    --color-foreground: {{ settings.drawer_text_color | default: '#000000' }};
+    --color-foreground-rgb: {{ settings.drawer_text_color.rgb | default: '0 0 0' }};
+  }
+
+  #filters-drawer .theme-drawer__dialog,
+  #sort-drawer .sort-drawer__dialog {
+    --color-background: {{ settings.drawer_background_color | default: '#ffffff' }};
+    --color-background-rgb: {{ settings.drawer_background_color.rgb | default: '255 255 255' }};
+    --color-foreground: {{ settings.drawer_text_color | default: '#000000' }};
+    --color-foreground-rgb: {{ settings.drawer_text_color.rgb | default: '0 0 0' }};
+    background-color: {{ settings.drawer_background_color | default: '#ffffff' }};
+    color: {{ settings.drawer_text_color | default: '#000000' }};
+    z-index: calc(var(--layer-temporary, 20) + var(--drawer-stack-order, 0));
+  }
+
+  #filters-drawer .theme-drawer__dialog::backdrop,
+  #sort-drawer .sort-drawer__dialog::backdrop {
+    background: rgb(0 0 0 / 0.45);
+  }
+
+  .facets-mobile-bottom-bar {
+    --color-background: {{ settings.drawer_background_color | default: '#ffffff' }};
+    --color-foreground: {{ block_settings.text_color | default: settings.drawer_text_color | default: '#111111' }};
+    background-color: {{ settings.drawer_background_color | default: '#ffffff' }};
+    color: {{ block_settings.text_color | default: settings.drawer_text_color | default: '#111111' }};
+  }
 {% endstyle %}
 
 {% if block_settings.enable_filtering or block_settings.enable_sorting or block_settings.enable_grid_density %}
@@ -380,9 +419,125 @@
     </div>
   </div>
 
+  {% if block_settings.enable_filtering or block_settings.enable_sorting %}
+    <div
+      class="
+        facets-mobile-bottom-bar
+        {%- unless block_settings.enable_filtering and block_settings.enable_sorting %} facets-mobile-bottom-bar--single{% endunless %}
+      "
+      role="region"
+      aria-label="{{ 'actions.show_filters' | t }} / {{ 'actions.sort' | t }}"
+      style="{{ facet_typography_style }}"
+    >
+      {% if block_settings.enable_filtering %}
+        <button
+          class="facets-mobile-bottom-bar__button"
+          on:click="#filters-drawer/open"
+          type="button"
+          aria-haspopup="dialog"
+        >
+          <span class="facets-mobile-bottom-bar__icon" aria-hidden="true">
+            {{ 'icon-filter.svg' | inline_asset_content }}
+          </span>
+          <span class="facets-mobile-bottom-bar__label">{{ 'actions.show_filters' | t }}</span>
+          {% if total_active_values > 0 %}
+            <span
+              class="facets-mobile-bottom-bar__count"
+              aria-label="{{ 'accessibility.filter_count' | t: count: total_active_values }}"
+            >
+              {{- total_active_values -}}
+            </span>
+          {% endif %}
+        </button>
+      {% endif %}
+
+      {% if block_settings.enable_sorting %}
+        <button
+          class="facets-mobile-bottom-bar__button"
+          on:click="#sort-drawer/open"
+          type="button"
+          aria-haspopup="dialog"
+          aria-controls="sort-drawer"
+        >
+          <span class="facets-mobile-bottom-bar__icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M7 4V16M7 4L4.25 6.75M7 4L9.75 6.75M13 16V4M13 16L10.25 13.25M13 16L15.75 13.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="facets-mobile-bottom-bar__label">{{ 'actions.sort' | t }}</span>
+        </button>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {% if block_settings.enable_sorting %}
+    <theme-drawer
+      id="sort-drawer"
+      no-persist
+      class="sort-drawer color-custom-drawer"
+    >
+      <dialog
+        ref="panel"
+        class="theme-drawer__dialog sort-drawer__dialog color-custom-drawer"
+        aria-labelledby="sort-drawer-heading"
+        style="{{ facet_typography_style }}"
+      >
+        {% assign sort_drawer_title = 'actions.sort' | t %}
+        {% render 'theme-drawer-header',
+          title: sort_drawer_title,
+          drawer_id: 'sort-drawer',
+          heading_id: 'sort-drawer-heading'
+        %}
+
+        <mobile-sort-sheet
+          class="mobile-sort-sheet"
+          data-section-id="{{ section.id }}"
+          on:change="/handleSortChange"
+          on:click="/handleOptionClick"
+        >
+          <div
+            class="mobile-sort-sheet__list"
+            role="radiogroup"
+            aria-labelledby="sort-drawer-heading"
+          >
+            {% for option in results.sort_options %}
+              {% liquid
+                assign is_selected = false
+                if option.value == sort_by
+                  assign is_selected = true
+                endif
+              %}
+              <label
+                class="mobile-sort-sheet__option{% if is_selected %} is-selected{% endif %}"
+                for="mobile-sort-{{ section.id }}-{{ forloop.index }}"
+              >
+                <input
+                  id="mobile-sort-{{ section.id }}-{{ forloop.index }}"
+                  class="visually-hidden"
+                  type="radio"
+                  name="mobile_sort_by"
+                  value="{{ option.value | escape }}"
+                  {% if is_selected %}
+                    checked
+                  {% endif %}
+                >
+                <span class="mobile-sort-sheet__text">{{ option.name | escape }}</span>
+                <span class="mobile-sort-sheet__check" aria-hidden="true">
+                  {{ 'icon-checkmark.svg' | inline_asset_content }}
+                </span>
+              </label>
+            {% endfor %}
+          </div>
+        </mobile-sort-sheet>
+      </dialog>
+    </theme-drawer>
+  {% endif %}
+
   <div
     class="
       facets-toggle
+      {%- if block_settings.enable_filtering or block_settings.enable_sorting %} facets-toggle--bottom-bar{% endif %}
+      {%- unless block_settings.enable_grid_density %} facets-toggle--grid-hidden{% endunless %}
       {%- if block_settings.enable_filtering == false %} facets-toggle--no-filters{% endif %}
       {%- if has_custom_color %} color-custom-{{ block.id }}{% endif %}
     "
@@ -483,7 +638,7 @@
   >
     <dialog
       ref="panel"
-      class="theme-drawer__dialog"
+      class="theme-drawer__dialog color-custom-drawer"
       aria-labelledby="filters-drawer-heading"
     >
       {% assign form_component = 'FacetFiltersFormComponent--' | append: section.id | append: '-overflow' %}
@@ -1395,6 +1550,238 @@
   .facets-block-wrapper .variant-option__button-label {
     font-weight: var(--facet-label-font-weight, inherit);
     font-size: var(--facet-label-font-size, inherit);
+  }
+
+  /* Mobile fixed Filter | Sort bottom bar & separate Sort drawer */
+  @media screen and (max-width: 749px) {
+    .facets-toggle--bottom-bar .facets-toggle__wrapper,
+    .facets-toggle--bottom-bar .sorting-filter,
+    .facets--drawer .sorting-filter {
+      display: none;
+    }
+
+    .facets-toggle--bottom-bar.facets-toggle--grid-hidden {
+      display: none;
+    }
+
+    body:has(.facets-mobile-bottom-bar) {
+      padding-block-end: calc(52px + var(--safe-area-inset-bottom, 0px));
+    }
+
+    .facets-mobile-bottom-bar {
+      position: fixed;
+      inset-block-end: 0;
+      inset-inline: 0;
+      z-index: calc(var(--layer-header-menu, 12) + 1);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      background-color: var(--color-background, #ffffff);
+      color: var(--color-foreground, #111111);
+      border-block-start: 1px solid rgb(var(--color-foreground-rgb) / var(--opacity-15, 0.15));
+      padding-block-end: var(--safe-area-inset-bottom, 0px);
+      box-shadow: 0 -2px 10px rgb(0 0 0 / 0.06);
+    }
+
+    body:has(theme-drawer[open]) .facets-mobile-bottom-bar {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .facets-mobile-bottom-bar--single {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .facets-mobile-bottom-bar__button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 16px;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      font-family: var(--font-body--family);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    .facets-mobile-bottom-bar__button:not(:last-child) {
+      border-inline-end: 1px solid rgb(var(--color-foreground-rgb) / var(--opacity-15, 0.15));
+    }
+
+    .facets-mobile-bottom-bar__button:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -2px;
+    }
+
+    .facets-mobile-bottom-bar__icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+    }
+
+    .facets-mobile-bottom-bar__icon svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .facets-mobile-bottom-bar__count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding-inline: 5px;
+      border-radius: 999px;
+      background-color: var(--color-foreground, #111111);
+      color: var(--color-background, #ffffff);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    #sort-drawer .sort-drawer__dialog {
+      top: auto;
+      bottom: 0;
+      inset-inline: 0;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      max-height: 80dvh;
+      border-inline-start: none;
+      border-block-start: 1px solid rgb(var(--color-foreground-rgb) / var(--opacity-15, 0.15));
+      border-start-start-radius: 14px;
+      border-start-end-radius: 14px;
+      padding-block-start: var(--padding-xs);
+      padding-block-end: calc(var(--padding-md) + var(--safe-area-inset-bottom, 0px));
+      padding-inline: 0;
+      background-color: var(--color-background, #ffffff);
+      color: var(--color-foreground, #111111);
+      box-shadow: 0 -8px 28px rgb(0 0 0 / 0.14);
+    }
+
+    #sort-drawer .sort-drawer__dialog[open] {
+      inset-inline-end: 0;
+    }
+
+    #sort-drawer .sort-drawer__dialog.theme-drawer__dialog--opening,
+    #sort-drawer .sort-drawer__dialog.theme-drawer__dialog--opening-inline-start {
+      animation: sort-drawer-slide-up var(--animation-speed, 250ms) var(--animation-timing-fade-in, ease) forwards;
+    }
+
+    #sort-drawer .sort-drawer__dialog.theme-drawer__dialog--closing {
+      animation: sort-drawer-slide-down var(--animation-speed, 250ms) var(--animation-timing-fade-out, ease) forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #sort-drawer .sort-drawer__dialog.theme-drawer__dialog--opening,
+      #sort-drawer .sort-drawer__dialog.theme-drawer__dialog--opening-inline-start,
+      #sort-drawer .sort-drawer__dialog.theme-drawer__dialog--closing {
+        animation: none;
+      }
+    }
+
+    #sort-drawer .theme-drawer__header {
+      padding-inline: var(--padding-lg);
+      padding-block: var(--padding-sm);
+      border-block-end: 1px solid rgb(var(--color-foreground-rgb) / var(--opacity-10, 0.1));
+    }
+
+    #sort-drawer .theme-drawer__title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin: 0;
+    }
+
+    .mobile-sort-sheet {
+      display: block;
+      overflow-y: auto;
+    }
+
+    .mobile-sort-sheet__list {
+      display: flex;
+      flex-direction: column;
+      padding-inline: var(--padding-lg);
+      padding-block-start: var(--padding-2xs);
+    }
+
+    .mobile-sort-sheet__option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--gap-sm);
+      min-height: 48px;
+      padding-block: 12px;
+      border-block-end: 1px solid rgb(var(--color-foreground-rgb) / var(--opacity-10, 0.1));
+      cursor: pointer;
+      color: var(--color-foreground, #111111);
+      font-size: 0.9375rem;
+    }
+
+    .mobile-sort-sheet__option:last-child {
+      border-block-end: none;
+    }
+
+    .mobile-sort-sheet__option:has(input:focus-visible) {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+    }
+
+    .mobile-sort-sheet__option.is-selected,
+    .mobile-sort-sheet__option:has(input:checked) {
+      font-weight: 600;
+    }
+
+    .mobile-sort-sheet__check {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      opacity: 0;
+      flex-shrink: 0;
+    }
+
+    .mobile-sort-sheet__option.is-selected .mobile-sort-sheet__check,
+    .mobile-sort-sheet__option:has(input:checked) .mobile-sort-sheet__check {
+      opacity: 1;
+    }
+
+    @keyframes sort-drawer-slide-up {
+      from {
+        transform: translateY(100%);
+      }
+      to {
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes sort-drawer-slide-down {
+      from {
+        transform: translateY(0);
+      }
+      to {
+        transform: translateY(100%);
+      }
+    }
+  }
+
+  @media screen and (min-width: 750px) {
+    .facets-mobile-bottom-bar,
+    #sort-drawer {
+      display: none;
+    }
   }
 {% endstylesheet %}
 

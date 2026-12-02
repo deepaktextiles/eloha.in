@@ -1,0 +1,68 @@
+{% doc %}
+  Renders breadcrumb navigation block for product and collection sections.
+
+  @example
+  <!-- Added inside a section's block list -->
+{% enddoc %}
+
+{% liquid
+  assign active_product = closest.product | default: product
+  assign active_collection = closest.collection | default: collection
+%}
+
+{% if active_product != blank or active_collection != blank %}
+  <div class="breadcrumbs-block" {{ block.shopify_attributes }}>
+    {% render 'product-breadcrumbs',
+      product: active_product,
+      current_collection: active_collection,
+      collection_fallback: block.settings.collection_fallback,
+      active_tags: current_tags
+    %}
+  </div>
+{% endif %}
+
+{% stylesheet %}
+  .breadcrumbs-block {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .breadcrumbs-block .product-breadcrumbs {
+    padding-block-start: 0;
+    padding-block-end: 0;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Breadcrumbs",
+  "tag": null,
+  "settings": [
+    {
+      "type": "select",
+      "id": "collection_fallback",
+      "label": "Product collection fallback",
+      "options": [
+        {
+          "value": "all_products",
+          "label": "All products"
+        },
+        {
+          "value": "first_collection",
+          "label": "First product collection"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        }
+      ],
+      "default": "all_products"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Breadcrumbs"
+    }
+  ]
+}
+{% endschema %}

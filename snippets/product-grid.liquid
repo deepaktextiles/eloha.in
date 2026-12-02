@@ -5,6 +5,7 @@
   @param {object} paginate - Pagination object
   @param {object} products - Array of product objects
   @param {string} [title] - Header of the collection or search results
+  @param {string} [banner] - Optional banner markup rendered above the product grid
   @param {string} children - List or grid of product cards
   @param {boolean} [enable_infinite_scroll] - Whether to enable infinite scroll (default: true)
 {%- enddoc -%}
@@ -102,6 +103,9 @@
       container-name: product-grid;
     "
   >
+    {% if banner != blank %}
+      {{ banner }}
+    {% endif %}
     {% if products.size == 0 %}
       {% render 'product-card-styles' %}
       {% render 'text-block-styles' %}

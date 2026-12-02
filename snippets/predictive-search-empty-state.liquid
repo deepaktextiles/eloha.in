@@ -20,10 +20,14 @@
     <div class="predictive-search-results__inner">
       {% liquid
         assign collection = settings.empty_state_collection | default: collections.all
+        if collection.products_count == 0
+          assign collection = collections.all
+        endif
         assign default_title = 'content.search_results_resource_products' | t
-        assign title = settings.empty_state_collection.title | default: default_title
+        assign recommended_heading = settings.recommended_searches_heading | strip
+        assign title = recommended_heading | default: collection.title | default: default_title
       %}
-      {% paginate collection.products by 4 %}
+      {% paginate collection.products by 8 %}
         {% assign products = collection.products %}
         {% comment %} Only show products section if there are products to display {% endcomment %}
         {% if products.size > 0 %}
@@ -31,7 +35,7 @@
             products_test_id: products_test_id,
             title: title,
             products: products,
-            limit: 4
+            limit: 8
           %}
         {% else %}
           <div class="predictive-search-results__no-results">
