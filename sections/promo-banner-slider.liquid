@@ -1,0 +1,688 @@
+{% comment %}
+  Section contract.
+  Renders a full-width or contained responsive promotional banner image slider using Swiper.
+  Supports separate desktop and mobile images per slide, optional links, arrows, dots, and autoplay.
+  @example
+  <!-- Added to homepage or any template via Theme Editor -->
+{% endcomment %}
+
+{% liquid
+  assign slide_count = section.blocks.size
+  assign desktop_ratio = section.settings.desktop_aspect_ratio | default: 'auto'
+  assign mobile_ratio = section.settings.mobile_aspect_ratio | default: 'auto'
+  assign autoplay_ms = section.settings.autoplay_speed | default: 4 | times: 1000
+%}
+
+<section
+  id="PromoBannerSlider-{{ section.id }}"
+  class="promo-banner-slider promo-banner-slider--{{ section.settings.section_width | default: 'full-width' }}"
+  style="
+    --pbs-bg: {{ section.settings.background_color | default: 'transparent' }};
+    --pbs-pt: {{ section.settings.padding_block_start | default: 16 }}px;
+    --pbs-pb: {{ section.settings.padding_block_end | default: 16 }}px;
+    --pbs-radius: {{ section.settings.border_radius | default: 0 }}px;
+    --pbs-desktop-ratio: {{ desktop_ratio }};
+    --pbs-mobile-ratio: {{ mobile_ratio }};
+  "
+>
+  <div class="promo-banner-slider__container">
+    {% if section.settings.heading != blank %}
+      <div class="promo-banner-slider__header promo-banner-slider__header--{{ section.settings.heading_alignment | default: 'center' }}">
+        <h2 class="promo-banner-slider__heading">{{ section.settings.heading | escape }}</h2>
+      </div>
+    {% endif %}
+
+    {% if slide_count > 0 %}
+      <div class="promo-banner-slider__frame{% if desktop_ratio != 'auto' %} promo-banner-slider__frame--desktop-ratio{% endif %}{% if mobile_ratio != 'auto' %} promo-banner-slider__frame--mobile-ratio{% endif %}">
+        <div
+          class="swiper promo-banner-slider__swiper"
+          id="PromoBannerSwiper-{{ section.id }}"
+          data-autoplay="{{ section.settings.autoplay }}"
+          data-autoplay-speed="{{ autoplay_ms }}"
+          data-slide-count="{{ slide_count }}"
+          data-section-id="{{ section.id }}"
+        >
+          <div class="swiper-wrapper">
+            {% for block in section.blocks %}
+              {% liquid
+                assign desktop_img = block.settings.desktop_image
+                assign mobile_img = block.settings.mobile_image
+                assign fallback_img = desktop_img | default: mobile_img
+                assign slide_link = block.settings.link
+                assign slide_alt = block.settings.alt_text | default: fallback_img.alt | default: section.settings.heading | default: 'Promotional banner' | escape
+              %}
+              <div
+                class="swiper-slide promo-banner-slider__slide"
+                data-slide-index="{{ forloop.index0 }}"
+                {{ block.shopify_attributes }}
+              >
+                {% if slide_link != blank %}
+                  <a
+                    href="{{ slide_link }}"
+                    class="promo-banner-slider__link"
+                    {% if block.settings.open_in_new_tab %}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    {% endif %}
+                    aria-label="{{ slide_alt }}"
+                  >
+                {% else %}
+                  <div class="promo-banner-slider__link">
+                {% endif %}
+
+                {% if fallback_img != blank %}
+                  <picture class="promo-banner-slider__picture">
+                    {% if mobile_img != blank %}
+                      <source
+                        media="(max-width: 749px)"
+                        srcset="
+                          {{ mobile_img | image_url: width: 480 }} 480w,
+                          {{ mobile_img | image_url: width: 720 }} 720w,
+                          {{ mobile_img | image_url: width: 1080 }} 1080w
+                        "
+                        sizes="100vw"
+                        width="{{ mobile_img.width }}"
+                        height="{{ mobile_img.height }}"
+                      >
+                    {% endif %}
+                    {% if desktop_img != blank %}
+                      <source
+                        media="(min-width: 750px)"
+                        srcset="
+                          {{ desktop_img | image_url: width: 900 }} 900w,
+                          {{ desktop_img | image_url: width: 1400 }} 1400w,
+                          {{ desktop_img | image_url: width: 1800 }} 1800w,
+                          {{ desktop_img | image_url: width: 2200 }} 2200w
+                        "
+                        sizes="{% if section.settings.section_width == 'page-width' %}(max-width: 749px) 100vw, min(100vw, 1440px){% else %}100vw{% endif %}"
+                        width="{{ desktop_img.width }}"
+                        height="{{ desktop_img.height }}"
+                      >
+                    {% endif %}
+                    {{
+                      fallback_img
+                      | image_url: width: 1800
+                      | image_tag:
+                        loading: 'lazy',
+                        decoding: 'async',
+                        class: 'promo-banner-slider__img',
+                        alt: slide_alt,
+                        widths: '480, 720, 1080, 1440, 1800, 2200',
+                        sizes: '100vw'
+                    }}
+                  </picture>
+                {% else %}
+                  <div class="promo-banner-slider__placeholder">
+                    <svg
+                      width="40"
+                      height="40"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.3"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                      <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                      <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                    <span>Banner Slide {{ forloop.index }} — Upload desktop or mobile image in Customize</span>
+                  </div>
+                {% endif %}
+
+                {% if slide_link != blank %}
+                  </a>
+                {% else %}
+                  </div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+
+          {% if section.settings.show_arrows and slide_count > 1 %}
+            <button
+              type="button"
+              class="promo-banner-slider__arrow promo-banner-slider__arrow--prev"
+              id="PromoBannerPrev-{{ section.id }}"
+              aria-label="{{ 'accessibility.slideshow_previous' | t }}"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="promo-banner-slider__arrow promo-banner-slider__arrow--next"
+              id="PromoBannerNext-{{ section.id }}"
+              aria-label="{{ 'accessibility.slideshow_next' | t }}"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          {% endif %}
+
+          {% if section.settings.show_dots and slide_count > 1 %}
+            <div
+              class="promo-banner-slider__pagination swiper-pagination"
+              id="PromoBannerDots-{{ section.id }}"
+            ></div>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% stylesheet %}
+  .promo-banner-slider {
+    background-color: var(--pbs-bg, transparent);
+    padding-block-start: var(--pbs-pt, 16px);
+    padding-block-end: var(--pbs-pb, 16px);
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .promo-banner-slider__container {
+    width: 100%;
+    margin-inline: auto;
+  }
+
+  .promo-banner-slider--page-width .promo-banner-slider__container {
+    max-width: var(--page-width, 1440px);
+    padding-inline: var(--page-margin, 16px);
+  }
+
+  .promo-banner-slider__header {
+    margin-block-end: 16px;
+  }
+
+  .promo-banner-slider__header--left {
+    text-align: start;
+  }
+
+  .promo-banner-slider__header--center {
+    text-align: center;
+  }
+
+  .promo-banner-slider__heading {
+    margin: 0;
+    font-size: clamp(1.125rem, 2vw, 1.5rem);
+    font-weight: 600;
+    color: var(--color-foreground);
+  }
+
+  .promo-banner-slider__frame {
+    position: relative;
+    width: 100%;
+    border-radius: var(--pbs-radius, 0px);
+    overflow: hidden;
+    line-height: 0;
+  }
+
+  .promo-banner-slider__swiper {
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .promo-banner-slider__slide {
+    flex: 0 0 100%;
+    min-width: 100%;
+    line-height: 0;
+  }
+
+  .promo-banner-slider__link,
+  .promo-banner-slider__picture {
+    display: block;
+    width: 100%;
+    line-height: 0;
+  }
+
+  .promo-banner-slider__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+  }
+
+  @media screen and (max-width: 749px) {
+    .promo-banner-slider__frame--mobile-ratio .promo-banner-slider__link,
+    .promo-banner-slider__frame--mobile-ratio .promo-banner-slider__picture {
+      aspect-ratio: var(--pbs-mobile-ratio);
+    }
+
+    .promo-banner-slider__frame--mobile-ratio .promo-banner-slider__img {
+      height: 100%;
+    }
+  }
+
+  @media screen and (min-width: 750px) {
+    .promo-banner-slider__frame--desktop-ratio .promo-banner-slider__link,
+    .promo-banner-slider__frame--desktop-ratio .promo-banner-slider__picture {
+      aspect-ratio: var(--pbs-desktop-ratio);
+    }
+
+    .promo-banner-slider__frame--desktop-ratio .promo-banner-slider__img {
+      height: 100%;
+    }
+  }
+
+  .promo-banner-slider__placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 220px;
+    padding: 32px 20px;
+    background: linear-gradient(
+      135deg,
+      rgb(var(--color-foreground-rgb) / var(--opacity-5, 0.05)),
+      rgb(var(--color-foreground-rgb) / var(--opacity-10, 0.1))
+    );
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-70, 0.7));
+    font-size: 0.875rem;
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  @media screen and (min-width: 750px) {
+    .promo-banner-slider__placeholder {
+      min-height: 300px;
+    }
+  }
+
+  .promo-banner-slider__arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid rgb(0 0 0 / 0.1);
+    background-color: rgb(255 255 255 / 0.9);
+    color: #111111;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+    transition: transform 150ms ease, background-color 150ms ease;
+  }
+
+  .promo-banner-slider__arrow:hover {
+    background-color: #ffffff;
+    transform: translateY(-50%) scale(1.05);
+  }
+
+  .promo-banner-slider__arrow:focus-visible {
+    outline: 2px solid #111111;
+    outline-offset: 2px;
+  }
+
+  .promo-banner-slider__arrow--prev {
+    inset-inline-start: 14px;
+  }
+
+  .promo-banner-slider__arrow--next {
+    inset-inline-end: 14px;
+  }
+
+  @media screen and (max-width: 749px) {
+    .promo-banner-slider__arrow {
+      width: 32px;
+      height: 32px;
+    }
+
+    .promo-banner-slider__arrow--prev {
+      inset-inline-start: 8px;
+    }
+
+    .promo-banner-slider__arrow--next {
+      inset-inline-end: 8px;
+    }
+  }
+
+  .promo-banner-slider__pagination {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 12px;
+    z-index: 4;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .promo-banner-slider__pagination .swiper-pagination-bullet {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background-color: #ffffff;
+    opacity: 0.45;
+    margin: 0 !important;
+    transition: width 200ms ease, opacity 200ms ease;
+  }
+
+  .promo-banner-slider__pagination .swiper-pagination-bullet-active {
+    width: 24px;
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .promo-banner-slider__arrow,
+    .promo-banner-slider__pagination .swiper-pagination-bullet {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+<script>
+  (function () {
+    const sectionId = '{{ section.id }}';
+    const swiperSelector = '#PromoBannerSwiper-' + sectionId;
+
+    function initPromoBannerSlider() {
+      const containerEl = document.querySelector(swiperSelector);
+      if (!containerEl || typeof window.Swiper !== 'function') return;
+
+      const slideCount = Number(containerEl.dataset.slideCount || 0);
+      if (slideCount <= 1) return;
+
+      if (containerEl.swiper) {
+        containerEl.swiper.destroy(true, true);
+      }
+
+      const prefersReduced =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const shouldAutoplay = containerEl.dataset.autoplay === 'true' && !prefersReduced;
+      const autoplayDelay = Number(containerEl.dataset.autoplaySpeed || 4000);
+
+      const swiperInstance = new window.Swiper(containerEl, {
+        direction: 'horizontal',
+        loop: true,
+        autoHeight: true,
+        observer: true,
+        observeParents: true,
+        speed: prefersReduced ? 0 : 450,
+        autoplay: shouldAutoplay
+          ? {
+              delay: autoplayDelay,
+              disableOnInteraction: false,
+              pauseOnMouseEnter: true,
+            }
+          : false,
+        navigation: {
+          prevEl: '#PromoBannerPrev-' + sectionId,
+          nextEl: '#PromoBannerNext-' + sectionId,
+        },
+        pagination: {
+          el: '#PromoBannerDots-' + sectionId,
+          clickable: true,
+        },
+      });
+
+      const images = containerEl.querySelectorAll('img');
+      for (const img of images) {
+        if (img.complete) {
+          swiperInstance.updateAutoHeight?.();
+          swiperInstance.update?.();
+        } else {
+          img.addEventListener(
+            'load',
+            () => {
+              swiperInstance.updateAutoHeight?.();
+              swiperInstance.update?.();
+            },
+            { once: true }
+          );
+        }
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initPromoBannerSlider, { once: true });
+    } else {
+      initPromoBannerSlider();
+    }
+
+    document.addEventListener('shopify:section:load', (event) => {
+      if (event.detail?.sectionId === sectionId) {
+        initPromoBannerSlider();
+      }
+    });
+
+    document.addEventListener('shopify:block:select', (event) => {
+      if (event.detail?.sectionId !== sectionId) return;
+      const containerEl = document.querySelector(swiperSelector);
+      const targetSlide = event.target instanceof Element ? event.target.closest('[data-slide-index]') : null;
+      if (containerEl?.swiper && targetSlide instanceof HTMLElement) {
+        const index = Number(targetSlide.dataset.slideIndex || 0);
+        containerEl.swiper.slideToLoop?.(index);
+      }
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Promo Banner Slider",
+  "tag": "div",
+  "class": "promo-banner-slider-wrapper",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading (optional)"
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "Heading alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        }
+      ],
+      "default": "center",
+      "visible_if": "{{ section.settings.heading != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "options": [
+        {
+          "value": "full-width",
+          "label": "Full width"
+        },
+        {
+          "value": "page-width",
+          "label": "Page width"
+        }
+      ],
+      "default": "full-width"
+    },
+    {
+      "type": "select",
+      "id": "desktop_aspect_ratio",
+      "label": "Desktop aspect ratio",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Adapt to image"
+        },
+        {
+          "value": "21 / 6",
+          "label": "Ultra-wide (21:6)"
+        },
+        {
+          "value": "16 / 4",
+          "label": "Banner strip (16:4)"
+        },
+        {
+          "value": "16 / 5",
+          "label": "Wide banner (16:5)"
+        },
+        {
+          "value": "16 / 9",
+          "label": "Landscape (16:9)"
+        }
+      ],
+      "default": "auto"
+    },
+    {
+      "type": "select",
+      "id": "mobile_aspect_ratio",
+      "label": "Mobile aspect ratio",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Adapt to image"
+        },
+        {
+          "value": "16 / 9",
+          "label": "Landscape (16:9)"
+        },
+        {
+          "value": "4 / 3",
+          "label": "Classic (4:3)"
+        },
+        {
+          "value": "1 / 1",
+          "label": "Square (1:1)"
+        },
+        {
+          "value": "4 / 5",
+          "label": "Portrait (4:5)"
+        }
+      ],
+      "default": "auto"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Auto-rotate slides",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "label": "Change slides every",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "default": 4,
+      "visible_if": "{{ section.settings.autoplay }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show navigation arrows",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dots",
+      "label": "Show pagination dots",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "transparent"
+    },
+    {
+      "type": "range",
+      "id": "padding_block_start",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "padding_block_end",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Banner Slide",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "desktop_image",
+          "label": "Desktop banner image"
+        },
+        {
+          "type": "image_picker",
+          "id": "mobile_image",
+          "label": "Mobile banner image (optional)"
+        },
+        {
+          "type": "text",
+          "id": "alt_text",
+          "label": "Alt text (optional)"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Banner link"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_in_new_tab",
+          "label": "Open link in new tab",
+          "default": false,
+          "visible_if": "{{ block.settings.link != blank }}"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Promo Banner Slider",
+      "blocks": [
+        {
+          "type": "slide"
+        },
+        {
+          "type": "slide"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

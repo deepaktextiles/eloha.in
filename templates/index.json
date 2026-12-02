@@ -793,12 +793,46 @@
         "direction": "left",
         "speed": 40
       }
+    },
+    "promo_banner_slider": {
+      "type": "promo-banner-slider",
+      "blocks": {
+        "slide_1": {
+          "type": "slide",
+          "settings": {}
+        },
+        "slide_2": {
+          "type": "slide",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "slide_1",
+        "slide_2"
+      ],
+      "name": "Promo Banner Slider",
+      "settings": {
+        "heading": "",
+        "heading_alignment": "center",
+        "section_width": "full-width",
+        "desktop_aspect_ratio": "auto",
+        "mobile_aspect_ratio": "auto",
+        "autoplay": true,
+        "autoplay_speed": 4,
+        "show_arrows": true,
+        "show_dots": true,
+        "border_radius": 0,
+        "background_color": "transparent",
+        "padding_block_start": 16,
+        "padding_block_end": 16
+      }
     }
   },
   "order": [
     "slider_banner_NUGYpr",
     "hero_jVaWmY",
     "price_badges_Jwfxkk",
+    "promo_banner_slider",
     "arch_slider_diwali",
     "product_list_fa6P9H",
     "custom_image_cards_RcjwAR",
