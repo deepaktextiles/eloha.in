@@ -185,6 +185,58 @@
         "padding_bottom": 36
       }
     },
+    "promo_banner_slider": {
+      "type": "promo-banner-slider",
+      "blocks": {
+        "slide_1": {
+          "type": "slide",
+          "settings": {
+            "desktop_image": "shopify://shop_images/1_-_2026-08-26T191300.060.jpg",
+            "title": "TROUSERS",
+            "description": "BECAUSE JEANS CAN'T DO EVERYTHING",
+            "alt_text": "",
+            "link": "",
+            "open_in_new_tab": false
+          }
+        },
+        "slide_2": {
+          "type": "slide",
+          "settings": {
+            "desktop_image": "shopify://shop_images/1_-_2026-08-26T191300.060.jpg",
+            "title": "",
+            "description": "",
+            "alt_text": "",
+            "link": "",
+            "open_in_new_tab": false
+          }
+        }
+      },
+      "block_order": [
+        "slide_1",
+        "slide_2"
+      ],
+      "name": "Promo Banner Slider",
+      "settings": {
+        "heading": "",
+        "heading_alignment": "center",
+        "section_width": "full-width",
+        "desktop_aspect_ratio": "auto",
+        "mobile_aspect_ratio": "auto",
+        "autoplay": true,
+        "autoplay_speed": 4,
+        "show_arrows": true,
+        "show_dots": true,
+        "border_radius": 0,
+        "content_alignment": "center",
+        "overlay_opacity": 20,
+        "title_color": "#ffffff",
+        "description_bg_color": "#ffffff",
+        "description_text_color": "#2f281f",
+        "background_color": "rgba(0,0,0,0)",
+        "padding_block_start": 16,
+        "padding_block_end": 16
+      }
+    },
     "arch_slider_diwali": {
       "type": "arch-slider",
       "blocks": {
@@ -792,47 +844,6 @@
         "text_color": "#ffffff",
         "direction": "left",
         "speed": 40
-      }
-    },
-    "promo_banner_slider": {
-      "type": "promo-banner-slider",
-      "blocks": {
-        "slide_1": {
-          "type": "slide",
-          "settings": {
-            "title": "TROUSERS",
-            "description": "BECAUSE JEANS CAN'T DO EVERYTHING"
-          }
-        },
-        "slide_2": {
-          "type": "slide",
-          "settings": {}
-        }
-      },
-      "block_order": [
-        "slide_1",
-        "slide_2"
-      ],
-      "name": "Promo Banner Slider",
-      "settings": {
-        "heading": "",
-        "heading_alignment": "center",
-        "section_width": "full-width",
-        "desktop_aspect_ratio": "auto",
-        "mobile_aspect_ratio": "auto",
-        "autoplay": true,
-        "autoplay_speed": 4,
-        "show_arrows": true,
-        "show_dots": true,
-        "border_radius": 0,
-        "content_alignment": "center",
-        "overlay_opacity": 20,
-        "title_color": "#ffffff",
-        "description_bg_color": "#ffffff",
-        "description_text_color": "#2f281f",
-        "background_color": "transparent",
-        "padding_block_start": 16,
-        "padding_block_end": 16
       }
     }
   },
