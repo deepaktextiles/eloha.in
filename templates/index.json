@@ -199,8 +199,8 @@
       "settings": {
         "heading": "DIWALI'S BEST PRICES",
         "background_color": "#faf6ee",
-        "padding_top": 36,
-        "padding_bottom": 36
+        "padding_top": 32,
+        "padding_bottom": 32
       }
     },
     "arch_slider_diwali": {
@@ -287,8 +287,8 @@
         "arrow_border_color": "#e2ddd8",
         "arrow_hover_bg": "#1a1a1a",
         "arrow_hover_color": "#ffffff",
-        "padding_top": 48,
-        "padding_bottom": 48
+        "padding_top": 32,
+        "padding_bottom": 32
       }
     },
     "promo_banner_slider": {
@@ -339,8 +339,8 @@
         "description_bg_color": "#ffffff",
         "description_text_color": "#2f281f",
         "background_color": "rgba(0,0,0,0)",
-        "padding_block_start": 16,
-        "padding_block_end": 16
+        "padding_block_start": 32,
+        "padding_block_end": 32
       }
     },
     "product_list_fa6P9H": {
@@ -552,8 +552,8 @@
         "horizontal_alignment": "flex-start",
         "gap": 28,
         "background_color": "{{ settings.color_palette.background }}",
-        "padding-block-start": 10,
-        "padding-block-end": 48
+        "padding-block-start": 32,
+        "padding-block-end": 32
       }
     },
     "custom_image_cards_RcjwAR": {
@@ -690,8 +690,8 @@
         "background_color": "#103023",
         "heading_color": "#ffffff",
         "title_color": "#ffffff",
-        "padding_top": 40,
-        "padding_bottom": 40,
+        "padding_top": 32,
+        "padding_bottom": 32,
         "columns_desktop": 4,
         "columns_tablet": 4,
         "columns_mobile": "1.2",
@@ -797,8 +797,8 @@
       "settings": {
         "movement_direction": "normal",
         "background_color": "",
-        "padding-block-start": 24,
-        "padding-block-end": 24,
+        "padding-block-start": 32,
+        "padding-block-end": 32,
         "gap_between_elements": 24
       }
     },
@@ -863,6 +863,71 @@
         "direction": "left",
         "speed": 40
       }
+    },
+    "eloha_brand_gram": {
+      "type": "eloha-brand-gram",
+      "blocks": {
+        "look_1": {
+          "type": "look",
+          "settings": {
+            "handle": "@eloha_muse"
+          }
+        },
+        "look_2": {
+          "type": "look",
+          "settings": {
+            "handle": "@styledbyeloha"
+          }
+        },
+        "look_3": {
+          "type": "look",
+          "settings": {
+            "handle": "@ethnicvibes_in"
+          }
+        },
+        "look_4": {
+          "type": "look",
+          "settings": {
+            "handle": "@eloha_diaries"
+          }
+        },
+        "look_5": {
+          "type": "look",
+          "settings": {
+            "handle": "@festivewitheloha"
+          }
+        }
+      },
+      "block_order": [
+        "look_1",
+        "look_2",
+        "look_3",
+        "look_4",
+        "look_5"
+      ],
+      "name": "Eloha Community Gram",
+      "settings": {
+        "heading": "Inspirations from the gram!",
+        "subheading": "Click, Tag @eloha.in, Share with #StyleWithEloha",
+        "heading_alignment": "center",
+        "section_width": "page-width",
+        "aspect_ratio": "4 / 5",
+        "border_radius": 10,
+        "columns_desktop": 5,
+        "columns_tablet": 3,
+        "columns_mobile": "1.4",
+        "card_gap": 16,
+        "show_arrows": true,
+        "enable_loop": false,
+        "autoplay": false,
+        "autoplay_speed": 4,
+        "background_color": "#ffffff",
+        "heading_color": "#111111",
+        "subheading_color": "#555555",
+        "handle_color": "#333333",
+        "padding_block_start": 32,
+        "padding_block_end": 32
+      }
     }
   },
   "order": [
@@ -875,6 +940,7 @@
     "custom_image_cards_RcjwAR",
     "shop_by_categories_7FCqJU",
     "story_showcase_banner",
+    "eloha_brand_gram",
     "marquee_Vqawgz",
     "marqueenote_89aWyk"
   ]

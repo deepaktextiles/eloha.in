@@ -1,0 +1,782 @@
+{% comment %}
+  Section contract.
+  Renders an Eloha-branded community inspiration gallery carousel ("Inspirations from the gram!")
+  with rounded portrait cards, creator handles below each image, and optional product or post links.
+  @example
+  <!-- Added to homepage or any template via Theme Editor -->
+{% endcomment %}
+
+{% liquid
+  assign slide_count = section.blocks.size
+  assign card_ratio = section.settings.aspect_ratio | default: '4 / 5'
+  assign autoplay_ms = section.settings.autoplay_speed | default: 4 | times: 1000
+%}
+
+<section
+  id="ElohaBrandGram-{{ section.id }}"
+  class="eloha-gram eloha-gram--{{ section.settings.section_width | default: 'page-width' }}"
+  style="
+    --eg-bg: {{ section.settings.background_color | default: '#ffffff' }};
+    --eg-pt: {{ section.settings.padding_block_start | default: 32 }}px;
+    --eg-pb: {{ section.settings.padding_block_end | default: 32 }}px;
+    --eg-heading-color: {{ section.settings.heading_color | default: '#111111' }};
+    --eg-subheading-color: {{ section.settings.subheading_color | default: '#555555' }};
+    --eg-handle-color: {{ section.settings.handle_color | default: '#333333' }};
+    --eg-radius: {{ section.settings.border_radius | default: 10 }}px;
+    --eg-ratio: {{ card_ratio }};
+  "
+>
+  <div class="eloha-gram__container">
+    {% if section.settings.heading != blank or section.settings.subheading != blank %}
+      <div class="eloha-gram__header eloha-gram__header--{{ section.settings.heading_alignment | default: 'center' }}">
+        {% if section.settings.heading != blank %}
+          <h2 class="eloha-gram__heading">{{ section.settings.heading | escape }}</h2>
+        {% endif %}
+        {% if section.settings.subheading != blank %}
+          <p class="eloha-gram__subheading">{{ section.settings.subheading | escape }}</p>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if slide_count > 0 %}
+      <div class="eloha-gram__slider-wrap">
+        <div
+          class="swiper eloha-gram__swiper"
+          id="ElohaGramSwiper-{{ section.id }}"
+          data-cols-desktop="{{ section.settings.columns_desktop | default: 5 }}"
+          data-cols-tablet="{{ section.settings.columns_tablet | default: 3 }}"
+          data-cols-mobile="{{ section.settings.columns_mobile | default: '1.4' }}"
+          data-gap="{{ section.settings.card_gap | default: 16 }}"
+          data-autoplay="{{ section.settings.autoplay }}"
+          data-autoplay-speed="{{ autoplay_ms }}"
+          data-loop="{{ section.settings.enable_loop }}"
+          data-section-id="{{ section.id }}"
+        >
+          <div class="swiper-wrapper">
+            {% for block in section.blocks %}
+              {% liquid
+                assign post_image = block.settings.image
+                assign post_handle = block.settings.handle | strip
+                assign post_link = block.settings.link
+                if post_link == blank and block.settings.product != blank
+                  assign post_link = block.settings.product.url
+                endif
+                assign post_alt = post_handle | default: post_image.alt | default: section.settings.heading | default: 'Eloha community style' | escape
+              %}
+              <div
+                class="swiper-slide eloha-gram__slide"
+                data-slide-index="{{ forloop.index0 }}"
+                {{ block.shopify_attributes }}
+              >
+                {% if post_link != blank %}
+                  <a
+                    href="{{ post_link }}"
+                    class="eloha-gram__card"
+                    {% if block.settings.open_in_new_tab %}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    {% endif %}
+                    aria-label="{{ post_alt }}"
+                  >
+                {% else %}
+                  <div class="eloha-gram__card eloha-gram__card--static">
+                {% endif %}
+
+                  <div class="eloha-gram__media{% if card_ratio != 'auto' %} eloha-gram__media--ratio{% endif %}">
+                    {% if post_image != blank %}
+                      {{
+                        post_image
+                        | image_url: width: 800
+                        | image_tag:
+                          loading: 'lazy',
+                          decoding: 'async',
+                          class: 'eloha-gram__img',
+                          alt: post_alt,
+                          widths: '300, 450, 600, 800',
+                          sizes: '(max-width: 749px) 65vw, (max-width: 1023px) 33vw, 20vw'
+                      }}
+                    {% else %}
+                      <div class="eloha-gram__placeholder">
+                        <svg
+                          width="36"
+                          height="36"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.3"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                        </svg>
+                        <span>Look {{ forloop.index }}</span>
+                      </div>
+                    {% endif %}
+                  </div>
+
+                  {% if post_handle != blank %}
+                    <span class="eloha-gram__handle">{{ post_handle | escape }}</span>
+                  {% endif %}
+
+                {% if post_link != blank %}
+                  </a>
+                {% else %}
+                  </div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+
+          {% if slide_count > 1 %}
+            <div class="eloha-gram__pagination swiper-pagination" id="ElohaGramDots-{{ section.id }}"></div>
+          {% endif %}
+        </div>
+
+        {% if section.settings.show_arrows and slide_count > 1 %}
+          <button
+            type="button"
+            class="eloha-gram__arrow eloha-gram__arrow--prev"
+            id="ElohaGramPrev-{{ section.id }}"
+            aria-label="{{ 'accessibility.slideshow_previous' | t }}"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="eloha-gram__arrow eloha-gram__arrow--next"
+            id="ElohaGramNext-{{ section.id }}"
+            aria-label="{{ 'accessibility.slideshow_next' | t }}"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% stylesheet %}
+  .eloha-gram {
+    width: 100%;
+    background-color: var(--eg-bg, #ffffff);
+    padding-block-start: var(--eg-pt, 32px);
+    padding-block-end: var(--eg-pb, 32px);
+    overflow: hidden;
+  }
+
+  .eloha-gram__container {
+    width: 100%;
+    margin-inline: auto;
+    padding-inline: var(--page-margin, 24px);
+    box-sizing: border-box;
+  }
+
+  .eloha-gram--page-width .eloha-gram__container {
+    max-width: var(--page-width, 1440px);
+  }
+
+  .eloha-gram__header {
+    margin-block-end: 24px;
+  }
+
+  .eloha-gram__header--center {
+    text-align: center;
+  }
+
+  .eloha-gram__header--left {
+    text-align: start;
+  }
+
+  .eloha-gram__heading {
+    margin: 0;
+    font-family: var(--font-heading--family);
+    font-size: clamp(1.25rem, 2vw, 1.625rem);
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--eg-heading-color, #111111);
+  }
+
+  .eloha-gram__subheading {
+    margin: 6px 0 0;
+    font-family: var(--font-body--family);
+    font-size: clamp(0.8125rem, 1.1vw, 0.9375rem);
+    line-height: 1.45;
+    color: var(--eg-subheading-color, #555555);
+  }
+
+  .eloha-gram__slider-wrap {
+    position: relative;
+    width: 100%;
+  }
+
+  .eloha-gram__swiper {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .eloha-gram__slide {
+    height: auto;
+    flex-shrink: 0;
+  }
+
+  .eloha-gram__card {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .eloha-gram__card--static {
+    cursor: default;
+  }
+
+  .eloha-gram__media {
+    width: 100%;
+    border-radius: var(--eg-radius, 10px);
+    overflow: hidden;
+    background-color: #f6f4f2;
+  }
+
+  .eloha-gram__media--ratio {
+    aspect-ratio: var(--eg-ratio, 4 / 5);
+  }
+
+  .eloha-gram__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .eloha-gram__media:not(.eloha-gram__media--ratio) .eloha-gram__img {
+    height: auto;
+  }
+
+  a.eloha-gram__card:hover .eloha-gram__img {
+    transform: scale(1.04);
+  }
+
+  .eloha-gram__placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 100%;
+    min-height: 240px;
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-50, 0.5));
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  .eloha-gram__handle {
+    display: block;
+    margin-block-start: 8px;
+    font-family: var(--font-body--family);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--eg-handle-color, #333333);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .eloha-gram__arrow {
+    position: absolute;
+    top: 44%;
+    transform: translateY(-50%);
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgb(0 0 0 / 0.12);
+    background-color: rgb(255 255 255 / 0.94);
+    color: #111111;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.1);
+    transition: transform 150ms ease, background-color 150ms ease, opacity 150ms ease;
+  }
+
+  .eloha-gram__arrow:hover {
+    background-color: #ffffff;
+    transform: translateY(-50%) scale(1.06);
+  }
+
+  .eloha-gram__arrow:focus-visible {
+    outline: 2px solid #111111;
+    outline-offset: 2px;
+  }
+
+  .eloha-gram__arrow.swiper-button-disabled,
+  .eloha-gram__arrow.swiper-button-lock {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .eloha-gram__arrow--prev {
+    inset-inline-start: -14px;
+  }
+
+  .eloha-gram__arrow--next {
+    inset-inline-end: -14px;
+  }
+
+  .eloha-gram__pagination {
+    display: none;
+  }
+
+  @media screen and (max-width: 749px) {
+    .eloha-gram {
+      padding-block-start: calc(var(--eg-pt, 32px) * 0.75);
+      padding-block-end: calc(var(--eg-pb, 32px) * 0.75);
+    }
+
+    .eloha-gram__container {
+      padding-inline: 16px;
+    }
+
+    .eloha-gram__header {
+      margin-block-end: 16px;
+    }
+
+    .eloha-gram__swiper {
+      padding-block-end: 28px;
+    }
+
+    .eloha-gram__arrow {
+      display: none;
+    }
+
+    .eloha-gram__handle {
+      font-size: 0.75rem;
+    }
+
+    .eloha-gram__pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      bottom: 2px !important;
+    }
+
+    .eloha-gram__pagination .swiper-pagination-bullet {
+      width: 7px;
+      height: 7px;
+      background-color: #111111;
+      opacity: 0.28;
+      margin: 0 !important;
+      transition: width 200ms ease, opacity 200ms ease;
+    }
+
+    .eloha-gram__pagination .swiper-pagination-bullet-active {
+      width: 20px;
+      border-radius: 999px;
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .eloha-gram__img,
+    .eloha-gram__arrow,
+    .eloha-gram__pagination .swiper-pagination-bullet {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+<script>
+  (function () {
+    const sectionId = '{{ section.id }}';
+    const swiperSelector = '#ElohaGramSwiper-' + sectionId;
+
+    function initElohaGram() {
+      const containerEl = document.querySelector(swiperSelector);
+      if (!containerEl) return;
+
+      if (typeof window.Swiper !== 'function') {
+        setTimeout(initElohaGram, 100);
+        return;
+      }
+
+      if (containerEl.swiper) {
+        containerEl.swiper.destroy(true, true);
+      }
+
+      const prefersReduced =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const colsDesktop = Number(containerEl.dataset.colsDesktop || 5);
+      const colsTablet = Number(containerEl.dataset.colsTablet || 3);
+      const colsMobile = parseFloat(containerEl.dataset.colsMobile || '1.4') || 1.4;
+      const gap = Number(containerEl.dataset.gap || 16);
+      const autoplayEnabled = containerEl.dataset.autoplay === 'true' && !prefersReduced;
+      const autoplaySpeed = Number(containerEl.dataset.autoplaySpeed || 4000);
+      const loopEnabled = containerEl.dataset.loop === 'true';
+
+      new window.Swiper(containerEl, {
+        slidesPerView: colsMobile,
+        spaceBetween: 12,
+        grabCursor: true,
+        simulateTouch: true,
+        watchOverflow: true,
+        loop: loopEnabled,
+        speed: prefersReduced ? 0 : 400,
+        autoplay: autoplayEnabled
+          ? {
+              delay: autoplaySpeed,
+              disableOnInteraction: false,
+              pauseOnMouseEnter: true,
+            }
+          : false,
+        pagination: {
+          el: '#ElohaGramDots-' + sectionId,
+          clickable: true,
+        },
+        navigation: {
+          prevEl: '#ElohaGramPrev-' + sectionId,
+          nextEl: '#ElohaGramNext-' + sectionId,
+        },
+        breakpoints: {
+          480: {
+            slidesPerView: Math.min(colsMobile + 0.5, 2.2),
+            spaceBetween: 14,
+          },
+          750: {
+            slidesPerView: colsTablet,
+            spaceBetween: gap,
+          },
+          1024: {
+            slidesPerView: colsDesktop,
+            spaceBetween: gap,
+          },
+        },
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initElohaGram, { once: true });
+    } else {
+      initElohaGram();
+    }
+
+    document.addEventListener('shopify:section:load', (event) => {
+      if (event.detail?.sectionId === sectionId) {
+        initElohaGram();
+      }
+    });
+
+    document.addEventListener('shopify:block:select', (event) => {
+      if (event.detail?.sectionId !== sectionId) return;
+      const containerEl = document.querySelector(swiperSelector);
+      const targetSlide = event.target instanceof Element ? event.target.closest('[data-slide-index]') : null;
+      if (containerEl?.swiper && targetSlide instanceof HTMLElement) {
+        const index = Number(targetSlide.dataset.slideIndex || 0);
+        if (typeof containerEl.swiper.slideToLoop === 'function' && containerEl.swiper.params?.loop) {
+          containerEl.swiper.slideToLoop(index);
+        } else {
+          containerEl.swiper.slideTo?.(index);
+        }
+      }
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Eloha Community Gram",
+  "tag": "div",
+  "class": "eloha-gram-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Inspirations from the gram!"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Click, Tag @eloha.in, Share with #StyleWithEloha"
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "Heading alignment",
+      "options": [
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "left",
+          "label": "Left"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "options": [
+        {
+          "value": "page-width",
+          "label": "Page width"
+        },
+        {
+          "value": "full-width",
+          "label": "Full width"
+        }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "select",
+      "id": "aspect_ratio",
+      "label": "Card image aspect ratio",
+      "options": [
+        {
+          "value": "4 / 5",
+          "label": "Portrait (4:5)"
+        },
+        {
+          "value": "3 / 4",
+          "label": "Tall (3:4)"
+        },
+        {
+          "value": "1 / 1",
+          "label": "Square (1:1)"
+        },
+        {
+          "value": "auto",
+          "label": "Adapt to image"
+        }
+      ],
+      "default": "4 / 5"
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "label": "Card corner radius",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Cards per row (Desktop)",
+      "min": 3,
+      "max": 6,
+      "step": 1,
+      "default": 5
+    },
+    {
+      "type": "range",
+      "id": "columns_tablet",
+      "label": "Cards per row (Tablet)",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Cards visible (Mobile)",
+      "options": [
+        {
+          "value": "1.2",
+          "label": "1.2 cards"
+        },
+        {
+          "value": "1.4",
+          "label": "1.4 cards (Recommended)"
+        },
+        {
+          "value": "2",
+          "label": "2 cards"
+        },
+        {
+          "value": "2.2",
+          "label": "2.2 cards"
+        }
+      ],
+      "default": "1.4"
+    },
+    {
+      "type": "range",
+      "id": "card_gap",
+      "label": "Space between cards",
+      "min": 8,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show desktop navigation arrows",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_loop",
+      "label": "Enable infinite loop",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Enable autoplay",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "label": "Autoplay speed",
+      "min": 2,
+      "max": 8,
+      "step": 1,
+      "unit": "s",
+      "default": 4,
+      "visible_if": "{{ section.settings.autoplay }}"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "subheading_color",
+      "label": "Subheading color",
+      "default": "#555555"
+    },
+    {
+      "type": "color",
+      "id": "handle_color",
+      "label": "Handle text color",
+      "default": "#333333"
+    },
+    {
+      "type": "range",
+      "id": "padding_block_start",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "padding_block_end",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    }
+  ],
+  "blocks": [
+    {
+      "type": "look",
+      "name": "Community Look",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Photo"
+        },
+        {
+          "type": "text",
+          "id": "handle",
+          "label": "Creator handle",
+          "default": "@eloha.in"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Tagged product (optional)"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Post / collection link (optional)"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_in_new_tab",
+          "label": "Open link in new tab",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Eloha Community Gram",
+      "blocks": [
+        {
+          "type": "look",
+          "settings": {
+            "handle": "@eloha_muse"
+          }
+        },
+        {
+          "type": "look",
+          "settings": {
+            "handle": "@styledbyeloha"
+          }
+        },
+        {
+          "type": "look",
+          "settings": {
+            "handle": "@ethnicvibes_in"
+          }
+        },
+        {
+          "type": "look",
+          "settings": {
+            "handle": "@eloha_diaries"
+          }
+        },
+        {
+          "type": "look",
+          "settings": {
+            "handle": "@festivewitheloha"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
