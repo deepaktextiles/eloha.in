@@ -3,37 +3,57 @@
   Customizer-ready: Merchant can add images, links, heading, and background color.
 {% endcomment %}
 
-<div class="bds-prices" style="--bds-pt: {{ section.settings.padding_top }}px; --bds-pb: {{ section.settings.padding_bottom }}px; --bds-bg: {{ section.settings.background_color }};">
+<div
+  class="bds-prices"
+  style="
+    --bds-pt: {{ section.settings.padding_top | default: 36 }}px;
+    --bds-pb: {{ section.settings.padding_bottom | default: 36 }}px;
+    --bds-bg: {{ section.settings.background_color }};
+    --bds-size: {{ section.settings.badge_size | default: 145 }}px;
+  "
+>
   <div class="bds-prices__container">
     {%- if section.settings.heading != blank -%}
       <h2 class="bds-heading" id="BdsPrices-{{ section.id }}">
         <span>{{ section.settings.heading }}</span>
-       
       </h2>
     {%- endif -%}
 
-    <div class="bds-prices__grid">
-      {%- for block in section.blocks -%}
-        <div class="bds-price-item" {{ block.shopify_attributes }}>
-          <a class="bds-price" href="{{ block.settings.link | default: '#' }}">
-            {%- if block.settings.image != blank -%}
-              {{ block.settings.image | image_url: width: 1200 | image_tag:
-                loading: 'lazy',
-                class: 'bds-image',
-                alt: block.settings.title | default: block.settings.image.alt,
-                widths: '300, 600, 900, 1200',
-                sizes: '(max-width: 767px) 28vw, 15vw'
-              }}
+    <div class="bds-prices__slider swiper" id="BdsPricesSwiper-{{ section.id }}">
+      <div class="bds-prices__grid swiper-wrapper">
+        {%- for block in section.blocks -%}
+          <div class="bds-price-item swiper-slide" {{ block.shopify_attributes }}>
+            {%- if block.settings.link != blank -%}
+              <a class="bds-price" href="{{ block.settings.link }}">
             {%- else -%}
-              {% comment %} Placeholder jab tak aap customizer se image upload nahi karte {% endcomment %}
-              <div class="bds-placeholder">
-                <span class="bds-placeholder__sub">UNDER</span>
-                <span class="bds-placeholder__price">{{ block.settings.title | default: '999' }}</span>
+              <div class="bds-price bds-price--static">
+            {%- endif -%}
+              {%- if block.settings.image != blank -%}
+                {{ block.settings.image | image_url: width: 600 | image_tag:
+                  loading: 'lazy',
+                  class: 'bds-image',
+                  alt: block.settings.title | default: block.settings.image.alt,
+                  widths: '145, 290, 450, 600',
+                  sizes: '(max-width: 767px) 120px, 145px'
+                }}
+              {%- else -%}
+                {% comment %} Placeholder jab tak aap customizer se image upload nahi karte {% endcomment %}
+                <div class="bds-placeholder">
+                  <span class="bds-placeholder__sub">UNDER</span>
+                  <span class="bds-placeholder__price">{{ block.settings.title | default: '999' }}</span>
+                </div>
+              {%- endif -%}
+            {%- if block.settings.link != blank -%}
+              </a>
+            {%- else -%}
               </div>
             {%- endif -%}
-          </a>
-        </div>
-      {%- endfor -%}
+          </div>
+        {%- endfor -%}
+      </div>
+      {%- if section.blocks.size > 1 -%}
+        <div class="bds-prices__pagination swiper-pagination" id="BdsPricesDots-{{ section.id }}"></div>
+      {%- endif -%}
     </div>
   </div>
 </div>
@@ -71,35 +91,55 @@
     align-items: center;
   }
 
-.bds-prices__grid {
-    display: grid;
-    grid-template-columns: repeat(3,minmax(0,1fr));
-    gap: 11%;
-    width: 90%;
-    max-width: 1250px;
-    margin: 0 auto;
-}
+  .bds-prices__slider {
+    width: 100%;
+    overflow: visible;
+  }
 
-  .bds-price-item {
-    display: inline-block;
+  .bds-prices__pagination {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .bds-prices__grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 24px;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .bds-price-item {
+      display: flex;
+      justify-content: center;
+      flex: 0 0 auto;
+      width: auto !important;
+    }
   }
 
   .bds-price {
     display: block;
-    width: 255px;
- 
+    width: var(--bds-size, 145px);
+    height: var(--bds-size, 145px);
     max-width: 100%;
     text-decoration: none;
     transition: transform 0.25s ease;
   }
 
+  .bds-price--static {
+    cursor: default;
+  }
+
   .bds-price:hover {
-    transform: translateY(-5px) scale(1.03);
+    transform: translateY(-4px) scale(1.03);
   }
 
   .bds-image {
     width: 100%;
-    height: auto;
+    height: 100%;
     display: block;
     border-radius: 6px;
     object-fit: contain;
@@ -139,20 +179,61 @@
       padding-bottom: 22px;
     }
 
+    .bds-prices__container {
+      padding: 0;
+    }
+
     .bds-prices .bds-heading {
       font-size: 16px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
+      padding-inline: 16px;
       letter-spacing: 1px;
     }
 
+    .bds-prices__slider {
+      overflow: hidden;
+      padding: 6px 12px 28px;
+      box-sizing: border-box;
+    }
+
     .bds-prices__grid {
-      gap: 10px;
-      flex-wrap: nowrap;
+      display: flex;
+      align-items: center;
+    }
+
+    .bds-price-item {
+      display: flex;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
     .bds-price {
-      width: calc(33.333vw - 16px);
-      min-width: 80px;
+      width: clamp(104px, 30vw, var(--bds-size, 145px));
+      height: clamp(104px, 30vw, var(--bds-size, 145px));
+      margin: 0 auto;
+    }
+
+    .bds-prices__pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      bottom: 2px !important;
+    }
+
+    .bds-prices__pagination .swiper-pagination-bullet {
+      width: 7px;
+      height: 7px;
+      background-color: #1a1a1a;
+      opacity: 0.28;
+      margin: 0 !important;
+      transition: width 200ms ease, opacity 200ms ease;
+    }
+
+    .bds-prices__pagination .swiper-pagination-bullet-active {
+      width: 20px;
+      border-radius: 999px;
+      opacity: 1;
     }
 
     .bds-placeholder__sub {
@@ -164,6 +245,72 @@
     }
   }
 </style>
+
+<script>
+  (function () {
+    const sectionId = '{{ section.id }}';
+    const sliderId = 'BdsPricesSwiper-' + sectionId;
+    const paginationId = 'BdsPricesDots-' + sectionId;
+    const mobileMq = window.matchMedia('(max-width: 767px)');
+
+    function syncPriceBadgesSlider() {
+      const containerEl = document.getElementById(sliderId);
+      if (!containerEl) return;
+
+      if (!mobileMq.matches) {
+        if (containerEl.swiper) {
+          containerEl.swiper.destroy(true, true);
+        }
+        return;
+      }
+
+      if (typeof window.Swiper !== 'function') {
+        setTimeout(syncPriceBadgesSlider, 100);
+        return;
+      }
+
+      if (containerEl.swiper) return;
+
+      new window.Swiper(containerEl, {
+        slidesPerView: 2.5,
+        spaceBetween: 12,
+        grabCursor: true,
+        simulateTouch: true,
+        watchOverflow: true,
+        pagination: {
+          el: '#' + paginationId,
+          clickable: true
+        },
+        breakpoints: {
+          480: {
+            slidesPerView: 3.2,
+            spaceBetween: 14
+          },
+          640: {
+            slidesPerView: 4,
+            spaceBetween: 16
+          }
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', syncPriceBadgesSlider, { once: true });
+    } else {
+      syncPriceBadgesSlider();
+    }
+
+    if (typeof mobileMq.addEventListener === 'function') {
+      mobileMq.addEventListener('change', syncPriceBadgesSlider);
+    }
+
+    document.addEventListener('shopify:section:load', function (e) {
+      if (e.detail && e.detail.sectionId === sectionId) {
+        syncPriceBadgesSlider();
+      }
+    });
+  })();
+</script>
 
 {% schema %}
 {
@@ -183,6 +330,16 @@
       "id": "background_color",
       "label": "Background Color",
       "default": "#FAF6EE"
+    },
+    {
+      "type": "range",
+      "id": "badge_size",
+      "min": 80,
+      "max": 260,
+      "step": 5,
+      "unit": "px",
+      "label": "Badge Size (Width & Height)",
+      "default": 145
     },
     {
       "type": "range",

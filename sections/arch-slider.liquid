@@ -92,6 +92,9 @@
             </div>
           {%- endfor -%}
         </div>
+        {%- if section.blocks.size > 1 -%}
+          <div class="arch-slider-pagination swiper-pagination" id="arch-pagination-{{ section.id }}"></div>
+        {%- endif -%}
       </div>
 
       {%- if section.settings.show_arrows and section.blocks.size > 1 -%}
@@ -331,6 +334,10 @@
     }
   }
 
+  .arch-slider-pagination {
+    display: none;
+  }
+
   @media (max-width: 767px) {
     .arch-slider-section {
       padding-top: calc(var(--arch-pt, 48px) * 0.7);
@@ -347,6 +354,33 @@
 
     .arch-slider-wrapper {
       padding: 0;
+    }
+
+    .arch-slider-swiper {
+      padding-bottom: 30px;
+    }
+
+    .arch-slider-pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      bottom: 4px !important;
+    }
+
+    .arch-slider-pagination .swiper-pagination-bullet {
+      width: 7px;
+      height: 7px;
+      background-color: #1a1a1a;
+      opacity: 0.28;
+      margin: 0 !important;
+      transition: width 200ms ease, opacity 200ms ease;
+    }
+
+    .arch-slider-pagination .swiper-pagination-bullet-active {
+      width: 20px;
+      border-radius: 999px;
+      opacity: 1;
     }
 
     .arch-card__inner {
@@ -398,9 +432,14 @@
         slidesPerView: mobileCols,
         spaceBetween: 14,
         grabCursor: true,
+        simulateTouch: true,
         watchOverflow: true,
         loop: {{ section.settings.enable_loop | default: false }},
         autoplay: autoplayConfig,
+        pagination: {
+          el: '#arch-pagination-' + sectionId,
+          clickable: true
+        },
         navigation: {
           prevEl: '#arch-prev-' + sectionId,
           nextEl: '#arch-next-' + sectionId
