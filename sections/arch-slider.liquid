@@ -7,19 +7,19 @@
 
 <div
   id="ArchSlider-{{ section.id }}"
-  class="arch-slider-section"
+  class="arch-slider-section arch-slider-section--{{ section.settings.section_width | default: 'full-width' }}"
   style="
     --arch-bg-color: {{ section.settings.background_color | default: '#ffffff' }};
-    --arch-pt: {{ section.settings.padding_top | default: 48 }}px;
-    --arch-pb: {{ section.settings.padding_bottom | default: 48 }}px;
+    --arch-pt: {{ section.settings.padding_top | default: 28 }}px;
+    --arch-pb: {{ section.settings.padding_bottom | default: 28 }}px;
     --arch-heading-color: {{ section.settings.heading_color | default: '#1a1a1a' }};
     --arch-subheading-color: {{ section.settings.subheading_color | default: '#666666' }};
     --arch-border-color: {{ section.settings.border_color | default: '#d4a34b' }};
     --arch-border-width: {{ section.settings.border_width | default: 2 }}px;
     --arch-border-gap: {{ section.settings.border_gap | default: 10 }}px;
     --arch-card-bg: {{ section.settings.card_bg_color | default: '#ffffff' }};
-    --arch-card-height: {{ section.settings.card_height_desktop | default: 430 }}px;
-    --arch-card-height-mobile: {{ section.settings.card_height_mobile | default: 270 }}px;
+    --arch-card-height: {{ section.settings.card_height_desktop | default: 280 }}px;
+    --arch-card-height-mobile: {{ section.settings.card_height_mobile | default: 200 }}px;
     --arch-arrow-bg: {{ section.settings.arrow_bg_color | default: '#ffffff' }};
     --arch-arrow-color: {{ section.settings.arrow_color | default: '#1a1a1a' }};
     --arch-arrow-border: {{ section.settings.arrow_border_color | default: '#e2ddd8' }};
@@ -132,14 +132,19 @@
   }
 
   .arch-slider-container {
-    max-width: 1440px;
+    width: 100%;
+    max-width: 100%;
     margin: 0 auto;
     padding: 0 24px;
     box-sizing: border-box;
   }
 
+  .arch-slider-section--page-width .arch-slider-container {
+    max-width: 1440px;
+  }
+
   .arch-slider-header {
-    margin-bottom: 34px;
+    margin-bottom: 22px;
   }
 
   .arch-slider-header--center {
@@ -155,9 +160,9 @@
   }
 
   .arch-slider-heading {
-    font-size: clamp(20px, 2.6vw, 30px);
+    font-size: clamp(18px, 2vw, 24px);
     font-weight: 700;
-    letter-spacing: 2.5px;
+    letter-spacing: 2px;
     text-transform: uppercase;
     margin: 0;
     color: var(--arch-heading-color, #1a1a1a);
@@ -165,16 +170,16 @@
   }
 
   .arch-slider-subheading {
-    font-size: clamp(14px, 1.4vw, 16px);
+    font-size: clamp(13px, 1.2vw, 15px);
     color: var(--arch-subheading-color, #666666);
-    margin: 8px 0 0;
-    line-height: 1.6;
+    margin: 6px 0 0;
+    line-height: 1.5;
   }
 
   .arch-slider-wrapper {
     position: relative;
     width: 100%;
-    padding: 0 48px;
+    padding: 0 42px;
     box-sizing: border-box;
   }
 
@@ -279,8 +284,8 @@
     position: absolute;
     top: 48%;
     transform: translateY(-50%);
-    width: 44px;
-    height: 44px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
     background: var(--arch-arrow-bg, #ffffff);
     color: var(--arch-arrow-color, #1a1a1a);
@@ -519,24 +524,40 @@
       "default": "#ffffff"
     },
     {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section Width",
+      "options": [
+        {
+          "value": "full-width",
+          "label": "Full width"
+        },
+        {
+          "value": "page-width",
+          "label": "Page width (1440px)"
+        }
+      ],
+      "default": "full-width"
+    },
+    {
       "type": "range",
       "id": "card_height_desktop",
       "label": "Card Image Height (Desktop)",
-      "min": 250,
+      "min": 160,
       "max": 600,
       "step": 10,
       "unit": "px",
-      "default": 430
+      "default": 280
     },
     {
       "type": "range",
       "id": "card_height_mobile",
       "label": "Card Image Height (Mobile)",
-      "min": 180,
+      "min": 140,
       "max": 400,
       "step": 10,
       "unit": "px",
-      "default": 270
+      "default": 200
     },
     {
       "type": "header",
