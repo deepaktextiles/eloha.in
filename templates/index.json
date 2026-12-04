@@ -199,6 +199,7 @@
       "settings": {
         "heading": "DIWALI'S BEST PRICES",
         "background_color": "#faf6ee",
+        "badge_size": 145,
         "padding_top": 32,
         "padding_bottom": 32
       }
@@ -268,6 +269,7 @@
         "border_width": 2,
         "border_gap": 10,
         "card_bg_color": "#ffffff",
+        "section_width": "full-width",
         "card_height_desktop": 430,
         "card_height_mobile": 270,
         "background_color": "#ffffff",
@@ -739,6 +741,87 @@
         "padding_bottom": 0
       }
     },
+    "eloha_brand_gram": {
+      "type": "eloha-brand-gram",
+      "blocks": {
+        "look_1": {
+          "type": "look",
+          "settings": {
+            "image": "shopify://shop_images/model-poses-near-bushes.jpg",
+            "handle": "@eloha_muse",
+            "product": "black-kurta-with-white-floral-print",
+            "link": "",
+            "open_in_new_tab": false
+          }
+        },
+        "look_2": {
+          "type": "look",
+          "settings": {
+            "handle": "@styledbyeloha",
+            "product": "",
+            "link": "",
+            "open_in_new_tab": false
+          }
+        },
+        "look_3": {
+          "type": "look",
+          "settings": {
+            "handle": "@ethnicvibes_in",
+            "product": "",
+            "link": "",
+            "open_in_new_tab": false
+          }
+        },
+        "look_4": {
+          "type": "look",
+          "settings": {
+            "handle": "@eloha_diaries",
+            "product": "",
+            "link": "",
+            "open_in_new_tab": false
+          }
+        },
+        "look_5": {
+          "type": "look",
+          "settings": {
+            "handle": "@festivewitheloha",
+            "product": "",
+            "link": "",
+            "open_in_new_tab": false
+          }
+        }
+      },
+      "block_order": [
+        "look_1",
+        "look_2",
+        "look_3",
+        "look_4",
+        "look_5"
+      ],
+      "name": "Eloha Community Gram",
+      "settings": {
+        "heading": "Inspirations from the gram!",
+        "subheading": "Click, Tag @eloha.in, Share with #StyleWithEloha",
+        "heading_alignment": "center",
+        "section_width": "page-width",
+        "aspect_ratio": "4 / 5",
+        "border_radius": 10,
+        "columns_desktop": 5,
+        "columns_tablet": 3,
+        "columns_mobile": "1.4",
+        "card_gap": 16,
+        "show_arrows": true,
+        "enable_loop": false,
+        "autoplay": false,
+        "autoplay_speed": 4,
+        "background_color": "#ffffff",
+        "heading_color": "#111111",
+        "subheading_color": "#555555",
+        "handle_color": "#333333",
+        "padding_block_start": 32,
+        "padding_block_end": 32
+      }
+    },
     "marquee_Vqawgz": {
       "type": "marquee",
       "blocks": {
@@ -862,71 +945,6 @@
         "text_color": "#ffffff",
         "direction": "left",
         "speed": 40
-      }
-    },
-    "eloha_brand_gram": {
-      "type": "eloha-brand-gram",
-      "blocks": {
-        "look_1": {
-          "type": "look",
-          "settings": {
-            "handle": "@eloha_muse"
-          }
-        },
-        "look_2": {
-          "type": "look",
-          "settings": {
-            "handle": "@styledbyeloha"
-          }
-        },
-        "look_3": {
-          "type": "look",
-          "settings": {
-            "handle": "@ethnicvibes_in"
-          }
-        },
-        "look_4": {
-          "type": "look",
-          "settings": {
-            "handle": "@eloha_diaries"
-          }
-        },
-        "look_5": {
-          "type": "look",
-          "settings": {
-            "handle": "@festivewitheloha"
-          }
-        }
-      },
-      "block_order": [
-        "look_1",
-        "look_2",
-        "look_3",
-        "look_4",
-        "look_5"
-      ],
-      "name": "Eloha Community Gram",
-      "settings": {
-        "heading": "Inspirations from the gram!",
-        "subheading": "Click, Tag @eloha.in, Share with #StyleWithEloha",
-        "heading_alignment": "center",
-        "section_width": "page-width",
-        "aspect_ratio": "4 / 5",
-        "border_radius": 10,
-        "columns_desktop": 5,
-        "columns_tablet": 3,
-        "columns_mobile": "1.4",
-        "card_gap": 16,
-        "show_arrows": true,
-        "enable_loop": false,
-        "autoplay": false,
-        "autoplay_speed": 4,
-        "background_color": "#ffffff",
-        "heading_color": "#111111",
-        "subheading_color": "#555555",
-        "handle_color": "#333333",
-        "padding_block_start": 32,
-        "padding_block_end": 32
       }
     }
   },
