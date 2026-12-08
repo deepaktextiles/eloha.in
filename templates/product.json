@@ -321,6 +321,17 @@
               },
               "blocks": {}
             },
+            "trust_assurance": {
+              "type": "trust-assurance",
+              "settings": {
+                "modal_title": "Trust & Assurance",
+                "learn_more_label": "Learn More",
+                "card_tint_color": "#fff9dc",
+                "link_color": "#0070ba",
+                "padding-block-start": 4,
+                "padding-block-end": 4
+              }
+            },
             "accordion_fwHjba": {
               "type": "accordion",
               "name": "t:names.accordion",
@@ -513,6 +524,7 @@
             "variant_picker_R3rGDr",
             "buy_buttons_eYQEYi",
             "text_aEtTtq",
+            "trust_assurance",
             "accordion_fwHjba"
           ]
         }

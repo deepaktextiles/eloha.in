@@ -1,0 +1,548 @@
+{% doc %}
+  Renders either the inline Size Chart trigger button or a Top-Layer right-hand
+  slide-out sidebar drawer populated from a product metafield (Image, Page, Rich text, or Text)
+  with optional fallback page or image.
+
+  @param {string} mode - Either 'trigger' or 'drawer'
+  @param {string} drawer_id - Unique DOM ID for the dialog-component element
+  @param {object} product_resource - Current product resource
+  @param {object} [block_settings] - Variant picker block settings
+
+  @example
+  {% render 'variant-size-chart',
+    mode: 'trigger',
+    drawer_id: size_chart_drawer_id,
+    product_resource: product_resource,
+    block_settings: block_settings
+  %}
+{% enddoc %}
+
+{% render 'dialog-styles' %}
+{% render 'theme-drawer-styles' %}
+
+<script
+  src="{{ 'dialog.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+
+{% liquid
+  assign trigger_label = block_settings.size_chart_label | default: 'View Size Chart'
+  assign heading_title = block_settings.size_chart_drawer_title | default: 'Size Chart'
+  assign heading_id = drawer_id | append: '-heading'
+%}
+
+{% if mode == 'trigger' %}
+  <button
+    type="button"
+    class="button-unstyled variant-size-chart__trigger"
+    on:click="#{{ drawer_id }}/showDialog"
+    aria-haspopup="dialog"
+    aria-controls="{{ drawer_id }}"
+  >
+    <svg
+      class="variant-size-chart__icon"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.75"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M21.3 8.7 8.7 21.3c-1 1-2.5 1-3.4 0l-2.6-2.6c-1-1-1-2.5 0-3.4L15.3 2.7c1-1 2.5-1 3.4 0l2.6 2.6c1 1 1 2.5 0 3.4Z"></path>
+      <path d="m7.5 10.5 2 2"></path>
+      <path d="m10.5 7.5 2 2"></path>
+      <path d="m13.5 4.5 2 2"></path>
+      <path d="m4.5 13.5 2 2"></path>
+    </svg>
+    <span>{{ trigger_label | escape }}</span>
+  </button>
+{% elsif mode == 'drawer' %}
+  {% liquid
+    assign mf_path = block_settings.size_chart_metafield | default: 'custom.size_chart' | strip
+    assign mf_parts = mf_path | split: '.'
+    assign mf_ns = mf_parts[0] | default: 'custom' | strip
+    assign mf_key = mf_parts[1] | default: 'size_chart' | strip
+    assign size_chart_mf = product_resource.metafields[mf_ns][mf_key]
+
+    if size_chart_mf == blank or size_chart_mf.value == blank
+      if product_resource.metafields.custom.size_guide != blank and product_resource.metafields.custom.size_guide.value != blank
+        assign size_chart_mf = product_resource.metafields.custom.size_guide
+      elsif product_resource.metafields.size_chart.image != blank and product_resource.metafields.size_chart.image.value != blank
+        assign size_chart_mf = product_resource.metafields.size_chart.image
+      elsif product_resource.metafields.size_chart.page != blank and product_resource.metafields.size_chart.page.value != blank
+        assign size_chart_mf = product_resource.metafields.size_chart.page
+      endif
+    endif
+
+    assign mf_has_value = false
+    if size_chart_mf != blank and size_chart_mf.value != blank
+      assign mf_has_value = true
+    endif
+
+    assign fallback_image = block_settings.size_chart_fallback_image
+    assign fallback_page = block_settings.size_chart_fallback_page
+  %}
+
+  <dialog-component
+    id="{{ drawer_id }}"
+    class="size-chart-drawer"
+  >
+    <dialog
+      ref="dialog"
+      class="dialog-drawer color-custom-drawer size-chart-drawer__dialog"
+      scroll-lock
+      aria-labelledby="{{ heading_id }}"
+    >
+      <div class="size-chart-drawer__header">
+        <h2
+          id="{{ heading_id }}"
+          class="size-chart-drawer__title h4"
+        >
+          {{- heading_title | escape -}}
+        </h2>
+        <button
+          type="button"
+          class="theme-drawer__close-button"
+          on:click="/closeDialog"
+          aria-label="{{ 'actions.close' | t }}"
+        >
+          <span class="svg-wrapper">
+            {{- 'icon-close.svg' | inline_asset_content -}}
+          </span>
+        </button>
+      </div>
+
+      <div class="size-chart-drawer__body">
+        {% if product_resource.title != blank %}
+          <p class="size-chart-drawer__product-title">{{ product_resource.title | escape }}</p>
+        {% endif %}
+
+        {% if mf_has_value %}
+          {% if size_chart_mf.type == 'metaobject_reference' or size_chart_mf.type == 'list.metaobject_reference' %}
+            {% liquid
+              if size_chart_mf.type == 'metaobject_reference'
+                assign mo_list = size_chart_mf.value | default: blank
+                assign is_single_mo = true
+              else
+                assign mo_list = size_chart_mf.value
+                assign is_single_mo = false
+              endif
+            %}
+
+            {% if is_single_mo %}
+              {% assign mo_entry = mo_list %}
+              {% liquid
+                assign mo_title = mo_entry.title.value | default: mo_entry.heading.value | default: mo_entry.name.value
+                assign mo_image = mo_entry.image.value | default: mo_entry.chart_image.value | default: mo_entry.desktop_image.value | default: mo_entry.photo.value
+                assign mo_page = mo_entry.page.value
+                assign mo_rich_field = mo_entry.table | default: mo_entry.size_table | default: mo_entry.content | default: mo_entry.description | default: mo_entry.guide | default: mo_entry.details | default: mo_entry.body
+                assign mo_note_field = mo_entry.note | default: mo_entry.how_to_measure | default: mo_entry.instructions
+                assign mo_rows = mo_entry.rows.value | default: mo_entry.size_rows.value
+              %}
+
+              {% if mo_title != blank %}
+                <h3 class="size-chart-drawer__page-title">{{ mo_title | escape }}</h3>
+              {% endif %}
+
+              {% if mo_image != blank %}
+                <div class="size-chart-drawer__image-wrap">
+                  {{
+                    mo_image
+                    | image_url: width: 1200
+                    | image_tag:
+                      loading: 'lazy',
+                      decoding: 'async',
+                      class: 'size-chart-drawer__image',
+                      alt: mo_title | default: heading_title,
+                      widths: '400, 600, 900, 1200',
+                      sizes: '(max-width: 749px) 92vw, 460px'
+                  }}
+                </div>
+              {% endif %}
+
+              {% if mo_page != blank and mo_page.content != blank %}
+                <div class="size-chart-drawer__rte rte">
+                  {{ mo_page.content }}
+                </div>
+              {% endif %}
+
+              {% if mo_rich_field != blank and mo_rich_field.value != blank %}
+                <div class="size-chart-drawer__rte rte">
+                  {{ mo_rich_field | metafield_tag }}
+                </div>
+              {% endif %}
+
+              {% if mo_rows != blank %}
+                <div class="size-chart-drawer__rte">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Size</th>
+                        {% if mo_rows.first.bust.value != blank %}<th>Bust</th>{% endif %}
+                        {% if mo_rows.first.chest.value != blank %}<th>Chest</th>{% endif %}
+                        {% if mo_rows.first.waist.value != blank %}<th>Waist</th>{% endif %}
+                        {% if mo_rows.first.hip.value != blank or mo_rows.first.hips.value != blank %}<th>Hip</th>{% endif %}
+                        {% if mo_rows.first.shoulder.value != blank %}<th>Shoulder</th>{% endif %}
+                        {% if mo_rows.first.length.value != blank %}<th>Length</th>{% endif %}
+                        {% if mo_rows.first.sleeve.value != blank %}<th>Sleeve</th>{% endif %}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for row in mo_rows %}
+                        <tr>
+                          <td><strong>{{ row.size.value | default: row.label.value | default: row.title.value | escape }}</strong></td>
+                          {% if mo_rows.first.bust.value != blank %}<td>{{ row.bust.value | escape }}</td>{% endif %}
+                          {% if mo_rows.first.chest.value != blank %}<td>{{ row.chest.value | escape }}</td>{% endif %}
+                          {% if mo_rows.first.waist.value != blank %}<td>{{ row.waist.value | escape }}</td>{% endif %}
+                          {% if mo_rows.first.hip.value != blank or mo_rows.first.hips.value != blank %}<td>{{ row.hip.value | default: row.hips.value | escape }}</td>{% endif %}
+                          {% if mo_rows.first.shoulder.value != blank %}<td>{{ row.shoulder.value | escape }}</td>{% endif %}
+                          {% if mo_rows.first.length.value != blank %}<td>{{ row.length.value | escape }}</td>{% endif %}
+                          {% if mo_rows.first.sleeve.value != blank %}<td>{{ row.sleeve.value | escape }}</td>{% endif %}
+                        </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              {% endif %}
+
+              {% if mo_note_field != blank and mo_note_field.value != blank %}
+                <div class="size-chart-drawer__note rte">
+                  {{ mo_note_field | metafield_tag }}
+                </div>
+              {% endif %}
+            {% else %}
+              {% if mo_list.first.size.value != blank %}
+                <div class="size-chart-drawer__rte">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Size</th>
+                        {% if mo_list.first.bust.value != blank %}<th>Bust</th>{% endif %}
+                        {% if mo_list.first.chest.value != blank %}<th>Chest</th>{% endif %}
+                        {% if mo_list.first.waist.value != blank %}<th>Waist</th>{% endif %}
+                        {% if mo_list.first.hip.value != blank or mo_list.first.hips.value != blank %}<th>Hip</th>{% endif %}
+                        {% if mo_list.first.shoulder.value != blank %}<th>Shoulder</th>{% endif %}
+                        {% if mo_list.first.length.value != blank %}<th>Length</th>{% endif %}
+                        {% if mo_list.first.sleeve.value != blank %}<th>Sleeve</th>{% endif %}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for row in mo_list %}
+                        <tr>
+                          <td><strong>{{ row.size.value | escape }}</strong></td>
+                          {% if mo_list.first.bust.value != blank %}<td>{{ row.bust.value | escape }}</td>{% endif %}
+                          {% if mo_list.first.chest.value != blank %}<td>{{ row.chest.value | escape }}</td>{% endif %}
+                          {% if mo_list.first.waist.value != blank %}<td>{{ row.waist.value | escape }}</td>{% endif %}
+                          {% if mo_list.first.hip.value != blank or mo_list.first.hips.value != blank %}<td>{{ row.hip.value | default: row.hips.value | escape }}</td>{% endif %}
+                          {% if mo_list.first.shoulder.value != blank %}<td>{{ row.shoulder.value | escape }}</td>{% endif %}
+                          {% if mo_list.first.length.value != blank %}<td>{{ row.length.value | escape }}</td>{% endif %}
+                          {% if mo_list.first.sleeve.value != blank %}<td>{{ row.sleeve.value | escape }}</td>{% endif %}
+                        </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              {% else %}
+                {% for mo_entry in mo_list %}
+                  {% liquid
+                    assign mo_title = mo_entry.title.value | default: mo_entry.heading.value | default: mo_entry.name.value
+                    assign mo_image = mo_entry.image.value | default: mo_entry.chart_image.value | default: mo_entry.desktop_image.value | default: mo_entry.photo.value
+                    assign mo_rich_field = mo_entry.table | default: mo_entry.size_table | default: mo_entry.content | default: mo_entry.description | default: mo_entry.guide | default: mo_entry.details | default: mo_entry.body
+                  %}
+                  <div class="size-chart-drawer__block">
+                    {% if mo_title != blank %}
+                      <h3 class="size-chart-drawer__page-title">{{ mo_title | escape }}</h3>
+                    {% endif %}
+                    {% if mo_image != blank %}
+                      <div class="size-chart-drawer__image-wrap">
+                        {{
+                          mo_image
+                          | image_url: width: 1200
+                          | image_tag:
+                            loading: 'lazy',
+                            decoding: 'async',
+                            class: 'size-chart-drawer__image',
+                            alt: mo_title | default: heading_title,
+                            widths: '400, 600, 900, 1200',
+                            sizes: '(max-width: 749px) 92vw, 460px'
+                        }}
+                      </div>
+                    {% endif %}
+                    {% if mo_rich_field != blank and mo_rich_field.value != blank %}
+                      <div class="size-chart-drawer__rte rte">
+                        {{ mo_rich_field | metafield_tag }}
+                      </div>
+                    {% endif %}
+                  </div>
+                {% endfor %}
+              {% endif %}
+            {% endif %}
+          {% elsif size_chart_mf.type == 'file_reference' %}
+            {% if size_chart_mf.value.media_type == 'image' or size_chart_mf.value.width != blank %}
+              <div class="size-chart-drawer__image-wrap">
+                {{
+                  size_chart_mf.value
+                  | image_url: width: 1200
+                  | image_tag:
+                    loading: 'lazy',
+                    decoding: 'async',
+                    class: 'size-chart-drawer__image',
+                    alt: heading_title,
+                    widths: '400, 600, 900, 1200',
+                    sizes: '(max-width: 749px) 92vw, 460px'
+                }}
+              </div>
+            {% else %}
+              <div class="size-chart-drawer__rte rte">
+                {{ size_chart_mf | metafield_tag }}
+              </div>
+            {% endif %}
+          {% elsif size_chart_mf.type == 'page_reference' %}
+            {% if size_chart_mf.value.title != blank %}
+              <h3 class="size-chart-drawer__page-title">{{ size_chart_mf.value.title | escape }}</h3>
+            {% endif %}
+            <div class="size-chart-drawer__rte rte">
+              {{ size_chart_mf.value.content }}
+            </div>
+          {% else %}
+            <div class="size-chart-drawer__rte rte">
+              {{ size_chart_mf | metafield_tag }}
+            </div>
+          {% endif %}
+        {% elsif fallback_image != blank %}
+          <div class="size-chart-drawer__image-wrap">
+            {{
+              fallback_image
+              | image_url: width: 1200
+              | image_tag:
+                loading: 'lazy',
+                decoding: 'async',
+                class: 'size-chart-drawer__image',
+                alt: heading_title,
+                widths: '400, 600, 900, 1200',
+                sizes: '(max-width: 749px) 92vw, 460px'
+            }}
+          </div>
+        {% elsif fallback_page != blank %}
+          {% if fallback_page.title != blank %}
+            <h3 class="size-chart-drawer__page-title">{{ fallback_page.title | escape }}</h3>
+          {% endif %}
+          <div class="size-chart-drawer__rte rte">
+            {{ fallback_page.content }}
+          </div>
+        {% else %}
+          <div class="size-chart-drawer__empty">
+            <p>No size chart assigned to this product yet.</p>
+            {% if request.design_mode %}
+              <p class="size-chart-drawer__empty-hint">
+                Assign product metafield <code>{{ mf_path | escape }}</code> (Image, Page, or Rich Text) in Shopify Admin, or choose a fallback Page / Image in Variant Picker settings.
+              </p>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </dialog>
+  </dialog-component>
+{% endif %}
+
+{% stylesheet %}
+  .variant-option__legend-has-chart {
+    width: 100%;
+    padding: 0;
+  }
+
+  .variant-option__legend-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-sm, 0.5rem);
+    width: 100%;
+  }
+
+  .variant-option--dropdowns .variant-option__legend-row label {
+    color: var(--variant-option-label-color, var(--color-foreground));
+  }
+
+  .variant-size-chart__standalone {
+    margin-block-start: var(--margin-sm, 0.75rem);
+  }
+
+  .variant-size-chart__trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+    cursor: pointer;
+    padding: 2px 0;
+    font-family: var(--font-body--family);
+    font-size: var(--font-size--xs, 0.8125rem);
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--color-foreground);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: opacity 150ms ease;
+  }
+
+  .variant-size-chart__trigger:hover {
+    opacity: 0.72;
+  }
+
+  .variant-size-chart__trigger:focus-visible {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: 2px;
+  }
+
+  .variant-size-chart__icon {
+    flex-shrink: 0;
+  }
+
+  .size-chart-drawer {
+    display: contents;
+  }
+
+  .size-chart-drawer .size-chart-drawer__dialog {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+    margin: 0;
+    padding: 0;
+    padding-block: var(--safe-area-inset-top, 0px) var(--safe-area-inset-bottom, 0px);
+    width: min(460px, 100vw);
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    border: 0;
+    border-inline-start: var(--style-border-drawer, 1px solid rgb(0 0 0 / 0.1));
+    border-radius: 0;
+    background-color: #ffffff;
+    color: #1a1a1a;
+    overflow: hidden;
+    box-shadow: -8px 0 32px rgb(0 0 0 / 0.16);
+    box-sizing: border-box;
+  }
+
+  .size-chart-drawer .size-chart-drawer__dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .size-chart-drawer .size-chart-drawer__dialog::backdrop {
+    background: rgb(0 0 0 / 0.45);
+  }
+
+  .size-chart-drawer__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+    border-block-end: 1px solid rgb(0 0 0 / 0.08);
+    padding-block: 14px;
+    padding-inline: 20px;
+  }
+
+  .size-chart-drawer__title {
+    margin: 0;
+    color: #1a1a1a;
+  }
+
+  .size-chart-drawer__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 20px;
+  }
+
+  .size-chart-drawer__product-title {
+    margin: 0 0 14px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #666666;
+  }
+
+  .size-chart-drawer__page-title {
+    margin: 0 0 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1a1a1a;
+  }
+
+  .size-chart-drawer__image-wrap {
+    width: 100%;
+    overflow: hidden;
+    border-radius: 6px;
+    border: 1px solid rgb(0 0 0 / 0.08);
+  }
+
+  .size-chart-drawer__image {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .size-chart-drawer__rte {
+    font-size: 0.875rem;
+    line-height: 1.55;
+    overflow-x: auto;
+    color: #222222;
+  }
+
+  .size-chart-drawer__rte table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-block: 8px 16px;
+    font-size: 0.8125rem;
+  }
+
+  .size-chart-drawer__rte :is(th, td) {
+    padding: 9px 10px;
+    border: 1px solid rgb(0 0 0 / 0.14);
+    text-align: center;
+  }
+
+  .size-chart-drawer__rte th {
+    font-weight: 600;
+    background-color: rgb(0 0 0 / 0.04);
+  }
+
+  .size-chart-drawer__empty {
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px dashed rgb(0 0 0 / 0.18);
+    text-align: center;
+    font-size: 0.875rem;
+    color: #666666;
+  }
+
+  .size-chart-drawer__empty-hint {
+    margin-top: 8px;
+    font-size: 0.8125rem;
+  }
+
+  .size-chart-drawer__block + .size-chart-drawer__block,
+  .size-chart-drawer__image-wrap + .size-chart-drawer__rte,
+  .size-chart-drawer__note {
+    margin-top: 16px;
+  }
+
+  .size-chart-drawer__note {
+    padding: 12px 14px;
+    border-radius: 6px;
+    background-color: rgb(0 0 0 / 0.03);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: #555555;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .variant-size-chart__trigger {
+      transition: none;
+    }
+  }
+{% endstylesheet %}

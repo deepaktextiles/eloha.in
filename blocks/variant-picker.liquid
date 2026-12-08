@@ -8,7 +8,7 @@
 -%}
 
 {% unless product_resource == blank %}
-  {% render 'variant-main-picker', product_resource: product_resource, section: section, product: product %}
+  {% render 'variant-main-picker', product_resource: product_resource, block: block, section: section, product: product %}
 {% endunless %}
 
 {% schema %}
@@ -140,6 +140,62 @@
       "id": "alignment",
       "label": "t:settings.alignment",
       "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "Size chart sidebar"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_size_chart",
+      "label": "Show View Size Chart option",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "size_chart_label",
+      "label": "Button label",
+      "default": "View Size Chart",
+      "visible_if": "{{ block.settings.enable_size_chart }}"
+    },
+    {
+      "type": "text",
+      "id": "size_chart_drawer_title",
+      "label": "Sidebar heading",
+      "default": "Size Chart",
+      "visible_if": "{{ block.settings.enable_size_chart }}"
+    },
+    {
+      "type": "text",
+      "id": "size_chart_metafield",
+      "label": "Product metafield (namespace.key)",
+      "default": "custom.size_chart",
+      "info": "Supports Image, File, Page, or Rich text product metafield (e.g. custom.size_chart).",
+      "visible_if": "{{ block.settings.enable_size_chart }}"
+    },
+    {
+      "type": "text",
+      "id": "size_chart_option_name",
+      "label": "Attach to option name",
+      "default": "Size",
+      "visible_if": "{{ block.settings.enable_size_chart }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "only_show_with_size_chart",
+      "label": "Hide button when metafield & fallback are empty",
+      "default": false,
+      "visible_if": "{{ block.settings.enable_size_chart }}"
+    },
+    {
+      "type": "page",
+      "id": "size_chart_fallback_page",
+      "label": "Fallback size chart page (optional)"
+    },
+    {
+      "type": "image_picker",
+      "id": "size_chart_fallback_image",
+      "label": "Fallback size chart image (optional)"
     },
     {
       "type": "header",

@@ -22,6 +22,46 @@
     assign has_custom_variant_buttons = true
   endif
   assign fieldset_index = 0
+
+  assign show_size_chart = block_settings.enable_size_chart
+  if show_size_chart == nil
+    assign show_size_chart = true
+  endif
+  assign size_chart_drawer_id = 'SizeChartDrawer-' | append: block.id | append: '-' | append: product_resource.id
+  assign target_option_down = block_settings.size_chart_option_name | default: 'size' | strip | downcase
+
+  assign sc_mf_path = block_settings.size_chart_metafield | default: 'custom.size_chart' | strip
+  assign sc_mf_parts = sc_mf_path | split: '.'
+  assign sc_mf_ns = sc_mf_parts[0] | default: 'custom' | strip
+  assign sc_mf_key = sc_mf_parts[1] | default: 'size_chart' | strip
+  assign sc_mf = product_resource.metafields[sc_mf_ns][sc_mf_key]
+  if sc_mf == blank or sc_mf.value == blank
+    if product_resource.metafields.custom.size_guide != blank and product_resource.metafields.custom.size_guide.value != blank
+      assign sc_mf = product_resource.metafields.custom.size_guide
+    elsif product_resource.metafields.size_chart.image != blank and product_resource.metafields.size_chart.image.value != blank
+      assign sc_mf = product_resource.metafields.size_chart.image
+    elsif product_resource.metafields.size_chart.page != blank and product_resource.metafields.size_chart.page.value != blank
+      assign sc_mf = product_resource.metafields.size_chart.page
+    endif
+  endif
+
+  assign has_sc_metafield = false
+  if sc_mf != blank and sc_mf.value != blank
+    assign has_sc_metafield = true
+  endif
+
+  assign has_sc_content = has_sc_metafield
+  if block_settings.size_chart_fallback_image != blank or block_settings.size_chart_fallback_page != blank
+    assign has_sc_content = true
+  endif
+
+  assign can_render_size_chart = false
+  if show_size_chart
+    if block_settings.only_show_with_size_chart != true or has_sc_content
+      assign can_render_size_chart = true
+    endif
+  endif
+  assign rendered_size_chart_trigger = false
 %}
 
 {% unless product_resource.has_only_default_variant %}
@@ -73,18 +113,39 @@
           endif
         -%}
 
+        {%- liquid
+          assign option_name_down = product_option.name | strip | downcase
+          assign is_size_chart_option = false
+          if can_render_size_chart and target_option_down != blank
+            if option_name_down == target_option_down or option_name_down contains target_option_down
+              assign is_size_chart_option = true
+              assign rendered_size_chart_trigger = true
+            endif
+          endif
+        -%}
+
         {%- if product_option.values.size == 1 and variant_style != 'swatch' -%}
           <div
-            class="variant-option"
+            class="variant-option{% if is_size_chart_option %} variant-option__legend-row{% endif %}"
             data-testid="variant-option-single"
           >
-            {{- product_option.name | escape -}}
-            <span
-              class="variant-option__swatch-value"
-              data-testid="variant-option-single-value"
-            >
-              {{- product_option.selected_value -}}
+            <span>
+              {{- product_option.name | escape -}}
+              <span
+                class="variant-option__swatch-value"
+                data-testid="variant-option-single-value"
+              >
+                {{- product_option.selected_value -}}
+              </span>
             </span>
+            {%- if is_size_chart_option -%}
+              {% render 'variant-size-chart',
+                mode: 'trigger',
+                drawer_id: size_chart_drawer_id,
+                product_resource: product_resource,
+                block_settings: block_settings
+              %}
+            {%- endif -%}
           </div>
         {%- elsif variant_style == 'swatch' or block_settings.variant_style == 'buttons' -%}
           <fieldset
@@ -93,11 +154,28 @@
             ref="fieldsets[]"
             {{ option_id_attribute }}
           >
-            <legend>
-              {{ product_option.name | escape -}}
-              {%- if variant_style == 'swatch' -%}
-                <span class="variant-option__swatch-value">{{ product_option.selected_value }}</span>
-              {%- endif %}
+            <legend{% if is_size_chart_option %} class="variant-option__legend-has-chart"{% endif %}>
+              {%- if is_size_chart_option -%}
+                <span class="variant-option__legend-row">
+                  <span>
+                    {{ product_option.name | escape -}}
+                    {%- if variant_style == 'swatch' -%}
+                      <span class="variant-option__swatch-value">{{ product_option.selected_value }}</span>
+                    {%- endif %}
+                  </span>
+                  {% render 'variant-size-chart',
+                    mode: 'trigger',
+                    drawer_id: size_chart_drawer_id,
+                    product_resource: product_resource,
+                    block_settings: block_settings
+                  %}
+                </span>
+              {%- else -%}
+                {{ product_option.name | escape -}}
+                {%- if variant_style == 'swatch' -%}
+                  <span class="variant-option__swatch-value">{{ product_option.selected_value }}</span>
+                {%- endif %}
+              {%- endif -%}
             </legend>
             {%- for product_option_value in product_option.values -%}
               {% if product_option_value.size > longest_value and option_id_attribute %}
@@ -190,7 +268,19 @@
           %}
 
           <div class="variant-option variant-option--dropdowns">
-            <label for="Option-{{ block.id }}-{{ forloop.index0 }}">{{ product_option.name | escape }}</label>
+            {%- if is_size_chart_option -%}
+              <div class="variant-option__legend-row">
+                <label for="Option-{{ block.id }}-{{ forloop.index0 }}">{{ product_option.name | escape }}</label>
+                {% render 'variant-size-chart',
+                  mode: 'trigger',
+                  drawer_id: size_chart_drawer_id,
+                  product_resource: product_resource,
+                  block_settings: block_settings
+                %}
+              </div>
+            {%- else -%}
+              <label for="Option-{{ block.id }}-{{ forloop.index0 }}">{{ product_option.name | escape }}</label>
+            {%- endif -%}
             <div
               class="variant-option__select-wrapper"
               style="
@@ -241,6 +331,27 @@
         {{ product_resource.selected_or_first_available_variant | json }}
       </script>
     </form>
+
+    {%- if can_render_size_chart and rendered_size_chart_trigger == false and has_sc_metafield -%}
+      <div class="variant-size-chart__standalone">
+        {% render 'variant-size-chart',
+          mode: 'trigger',
+          drawer_id: size_chart_drawer_id,
+          product_resource: product_resource,
+          block_settings: block_settings
+        %}
+      </div>
+      {%- assign rendered_size_chart_trigger = true -%}
+    {%- endif -%}
+
+    {%- if can_render_size_chart and rendered_size_chart_trigger -%}
+      {% render 'variant-size-chart',
+        mode: 'drawer',
+        drawer_id: size_chart_drawer_id,
+        product_resource: product_resource,
+        block_settings: block_settings
+      %}
+    {%- endif -%}
   </variant-picker>
 {% endunless %}
 
