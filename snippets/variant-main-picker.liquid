@@ -36,12 +36,8 @@
   assign sc_mf_key = sc_mf_parts[1] | default: 'size_chart' | strip
   assign sc_mf = product_resource.metafields[sc_mf_ns][sc_mf_key]
   if sc_mf == blank or sc_mf.value == blank
-    if product_resource.metafields.custom.size_guide != blank and product_resource.metafields.custom.size_guide.value != blank
-      assign sc_mf = product_resource.metafields.custom.size_guide
-    elsif product_resource.metafields.size_chart.image != blank and product_resource.metafields.size_chart.image.value != blank
-      assign sc_mf = product_resource.metafields.size_chart.image
-    elsif product_resource.metafields.size_chart.page != blank and product_resource.metafields.size_chart.page.value != blank
-      assign sc_mf = product_resource.metafields.size_chart.page
+    if product_resource.metafields.custom.productsizechart != blank and product_resource.metafields.custom.productsizechart.value != blank
+      assign sc_mf = product_resource.metafields.custom.productsizechart
     endif
   endif
 

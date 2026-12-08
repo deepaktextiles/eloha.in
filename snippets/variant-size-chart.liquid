@@ -1,6 +1,6 @@
 {% doc %}
   Renders either the inline Size Chart trigger button or a Top-Layer right-hand
-  slide-out sidebar drawer populated from a product metafield (Image, Page, Rich text, or Text)
+  slide-out sidebar drawer populated from a product metafield (Image, File, Page, or Rich text)
   with optional fallback page or image.
 
   @param {string} mode - Either 'trigger' or 'drawer'
@@ -16,15 +16,6 @@
     block_settings: block_settings
   %}
 {% enddoc %}
-
-{% render 'dialog-styles' %}
-{% render 'theme-drawer-styles' %}
-
-<script
-  src="{{ 'dialog.js' | asset_url }}"
-  type="module"
-  fetchpriority="low"
-></script>
 
 {% liquid
   assign trigger_label = block_settings.size_chart_label | default: 'View Size Chart'
@@ -61,6 +52,15 @@
     <span>{{ trigger_label | escape }}</span>
   </button>
 {% elsif mode == 'drawer' %}
+  {% render 'dialog-styles' %}
+  {% render 'theme-drawer-styles' %}
+
+  <script
+    src="{{ 'dialog.js' | asset_url }}"
+    type="module"
+    fetchpriority="low"
+  ></script>
+
   {% liquid
     assign mf_path = block_settings.size_chart_metafield | default: 'custom.size_chart' | strip
     assign mf_parts = mf_path | split: '.'
@@ -69,12 +69,8 @@
     assign size_chart_mf = product_resource.metafields[mf_ns][mf_key]
 
     if size_chart_mf == blank or size_chart_mf.value == blank
-      if product_resource.metafields.custom.size_guide != blank and product_resource.metafields.custom.size_guide.value != blank
-        assign size_chart_mf = product_resource.metafields.custom.size_guide
-      elsif product_resource.metafields.size_chart.image != blank and product_resource.metafields.size_chart.image.value != blank
-        assign size_chart_mf = product_resource.metafields.size_chart.image
-      elsif product_resource.metafields.size_chart.page != blank and product_resource.metafields.size_chart.page.value != blank
-        assign size_chart_mf = product_resource.metafields.size_chart.page
+      if product_resource.metafields.custom.productsizechart != blank and product_resource.metafields.custom.productsizechart.value != blank
+        assign size_chart_mf = product_resource.metafields.custom.productsizechart
       endif
     endif
 
@@ -122,166 +118,7 @@
         {% endif %}
 
         {% if mf_has_value %}
-          {% if size_chart_mf.type == 'metaobject_reference' or size_chart_mf.type == 'list.metaobject_reference' %}
-            {% liquid
-              if size_chart_mf.type == 'metaobject_reference'
-                assign mo_list = size_chart_mf.value | default: blank
-                assign is_single_mo = true
-              else
-                assign mo_list = size_chart_mf.value
-                assign is_single_mo = false
-              endif
-            %}
-
-            {% if is_single_mo %}
-              {% assign mo_entry = mo_list %}
-              {% liquid
-                assign mo_title = mo_entry.title.value | default: mo_entry.heading.value | default: mo_entry.name.value
-                assign mo_image = mo_entry.image.value | default: mo_entry.chart_image.value | default: mo_entry.desktop_image.value | default: mo_entry.photo.value
-                assign mo_page = mo_entry.page.value
-                assign mo_rich_field = mo_entry.table | default: mo_entry.size_table | default: mo_entry.content | default: mo_entry.description | default: mo_entry.guide | default: mo_entry.details | default: mo_entry.body
-                assign mo_note_field = mo_entry.note | default: mo_entry.how_to_measure | default: mo_entry.instructions
-                assign mo_rows = mo_entry.rows.value | default: mo_entry.size_rows.value
-              %}
-
-              {% if mo_title != blank %}
-                <h3 class="size-chart-drawer__page-title">{{ mo_title | escape }}</h3>
-              {% endif %}
-
-              {% if mo_image != blank %}
-                <div class="size-chart-drawer__image-wrap">
-                  {{
-                    mo_image
-                    | image_url: width: 1200
-                    | image_tag:
-                      loading: 'lazy',
-                      decoding: 'async',
-                      class: 'size-chart-drawer__image',
-                      alt: mo_title | default: heading_title,
-                      widths: '400, 600, 900, 1200',
-                      sizes: '(max-width: 749px) 92vw, 460px'
-                  }}
-                </div>
-              {% endif %}
-
-              {% if mo_page != blank and mo_page.content != blank %}
-                <div class="size-chart-drawer__rte rte">
-                  {{ mo_page.content }}
-                </div>
-              {% endif %}
-
-              {% if mo_rich_field != blank and mo_rich_field.value != blank %}
-                <div class="size-chart-drawer__rte rte">
-                  {{ mo_rich_field | metafield_tag }}
-                </div>
-              {% endif %}
-
-              {% if mo_rows != blank %}
-                <div class="size-chart-drawer__rte">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Size</th>
-                        {% if mo_rows.first.bust.value != blank %}<th>Bust</th>{% endif %}
-                        {% if mo_rows.first.chest.value != blank %}<th>Chest</th>{% endif %}
-                        {% if mo_rows.first.waist.value != blank %}<th>Waist</th>{% endif %}
-                        {% if mo_rows.first.hip.value != blank or mo_rows.first.hips.value != blank %}<th>Hip</th>{% endif %}
-                        {% if mo_rows.first.shoulder.value != blank %}<th>Shoulder</th>{% endif %}
-                        {% if mo_rows.first.length.value != blank %}<th>Length</th>{% endif %}
-                        {% if mo_rows.first.sleeve.value != blank %}<th>Sleeve</th>{% endif %}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {% for row in mo_rows %}
-                        <tr>
-                          <td><strong>{{ row.size.value | default: row.label.value | default: row.title.value | escape }}</strong></td>
-                          {% if mo_rows.first.bust.value != blank %}<td>{{ row.bust.value | escape }}</td>{% endif %}
-                          {% if mo_rows.first.chest.value != blank %}<td>{{ row.chest.value | escape }}</td>{% endif %}
-                          {% if mo_rows.first.waist.value != blank %}<td>{{ row.waist.value | escape }}</td>{% endif %}
-                          {% if mo_rows.first.hip.value != blank or mo_rows.first.hips.value != blank %}<td>{{ row.hip.value | default: row.hips.value | escape }}</td>{% endif %}
-                          {% if mo_rows.first.shoulder.value != blank %}<td>{{ row.shoulder.value | escape }}</td>{% endif %}
-                          {% if mo_rows.first.length.value != blank %}<td>{{ row.length.value | escape }}</td>{% endif %}
-                          {% if mo_rows.first.sleeve.value != blank %}<td>{{ row.sleeve.value | escape }}</td>{% endif %}
-                        </tr>
-                      {% endfor %}
-                    </tbody>
-                  </table>
-                </div>
-              {% endif %}
-
-              {% if mo_note_field != blank and mo_note_field.value != blank %}
-                <div class="size-chart-drawer__note rte">
-                  {{ mo_note_field | metafield_tag }}
-                </div>
-              {% endif %}
-            {% else %}
-              {% if mo_list.first.size.value != blank %}
-                <div class="size-chart-drawer__rte">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Size</th>
-                        {% if mo_list.first.bust.value != blank %}<th>Bust</th>{% endif %}
-                        {% if mo_list.first.chest.value != blank %}<th>Chest</th>{% endif %}
-                        {% if mo_list.first.waist.value != blank %}<th>Waist</th>{% endif %}
-                        {% if mo_list.first.hip.value != blank or mo_list.first.hips.value != blank %}<th>Hip</th>{% endif %}
-                        {% if mo_list.first.shoulder.value != blank %}<th>Shoulder</th>{% endif %}
-                        {% if mo_list.first.length.value != blank %}<th>Length</th>{% endif %}
-                        {% if mo_list.first.sleeve.value != blank %}<th>Sleeve</th>{% endif %}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {% for row in mo_list %}
-                        <tr>
-                          <td><strong>{{ row.size.value | escape }}</strong></td>
-                          {% if mo_list.first.bust.value != blank %}<td>{{ row.bust.value | escape }}</td>{% endif %}
-                          {% if mo_list.first.chest.value != blank %}<td>{{ row.chest.value | escape }}</td>{% endif %}
-                          {% if mo_list.first.waist.value != blank %}<td>{{ row.waist.value | escape }}</td>{% endif %}
-                          {% if mo_list.first.hip.value != blank or mo_list.first.hips.value != blank %}<td>{{ row.hip.value | default: row.hips.value | escape }}</td>{% endif %}
-                          {% if mo_list.first.shoulder.value != blank %}<td>{{ row.shoulder.value | escape }}</td>{% endif %}
-                          {% if mo_list.first.length.value != blank %}<td>{{ row.length.value | escape }}</td>{% endif %}
-                          {% if mo_list.first.sleeve.value != blank %}<td>{{ row.sleeve.value | escape }}</td>{% endif %}
-                        </tr>
-                      {% endfor %}
-                    </tbody>
-                  </table>
-                </div>
-              {% else %}
-                {% for mo_entry in mo_list %}
-                  {% liquid
-                    assign mo_title = mo_entry.title.value | default: mo_entry.heading.value | default: mo_entry.name.value
-                    assign mo_image = mo_entry.image.value | default: mo_entry.chart_image.value | default: mo_entry.desktop_image.value | default: mo_entry.photo.value
-                    assign mo_rich_field = mo_entry.table | default: mo_entry.size_table | default: mo_entry.content | default: mo_entry.description | default: mo_entry.guide | default: mo_entry.details | default: mo_entry.body
-                  %}
-                  <div class="size-chart-drawer__block">
-                    {% if mo_title != blank %}
-                      <h3 class="size-chart-drawer__page-title">{{ mo_title | escape }}</h3>
-                    {% endif %}
-                    {% if mo_image != blank %}
-                      <div class="size-chart-drawer__image-wrap">
-                        {{
-                          mo_image
-                          | image_url: width: 1200
-                          | image_tag:
-                            loading: 'lazy',
-                            decoding: 'async',
-                            class: 'size-chart-drawer__image',
-                            alt: mo_title | default: heading_title,
-                            widths: '400, 600, 900, 1200',
-                            sizes: '(max-width: 749px) 92vw, 460px'
-                        }}
-                      </div>
-                    {% endif %}
-                    {% if mo_rich_field != blank and mo_rich_field.value != blank %}
-                      <div class="size-chart-drawer__rte rte">
-                        {{ mo_rich_field | metafield_tag }}
-                      </div>
-                    {% endif %}
-                  </div>
-                {% endfor %}
-              {% endif %}
-            {% endif %}
-          {% elsif size_chart_mf.type == 'file_reference' %}
+          {% if size_chart_mf.type == 'file_reference' %}
             {% if size_chart_mf.value.media_type == 'image' or size_chart_mf.value.width != blank %}
               <div class="size-chart-drawer__image-wrap">
                 {{
@@ -301,6 +138,24 @@
                 {{ size_chart_mf | metafield_tag }}
               </div>
             {% endif %}
+          {% elsif size_chart_mf.type == 'list.file_reference' %}
+            {% for sc_file in size_chart_mf.value %}
+              {% if sc_file.media_type == 'image' or sc_file.width != blank %}
+                <div class="size-chart-drawer__image-wrap">
+                  {{
+                    sc_file
+                    | image_url: width: 1200
+                    | image_tag:
+                      loading: 'lazy',
+                      decoding: 'async',
+                      class: 'size-chart-drawer__image',
+                      alt: heading_title,
+                      widths: '400, 600, 900, 1200',
+                      sizes: '(max-width: 749px) 92vw, 460px'
+                  }}
+                </div>
+              {% endif %}
+            {% endfor %}
           {% elsif size_chart_mf.type == 'page_reference' %}
             {% if size_chart_mf.value.title != blank %}
               <h3 class="size-chart-drawer__page-title">{{ size_chart_mf.value.title | escape }}</h3>
@@ -493,24 +348,6 @@
     color: #222222;
   }
 
-  .size-chart-drawer__rte table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-block: 8px 16px;
-    font-size: 0.8125rem;
-  }
-
-  .size-chart-drawer__rte :is(th, td) {
-    padding: 9px 10px;
-    border: 1px solid rgb(0 0 0 / 0.14);
-    text-align: center;
-  }
-
-  .size-chart-drawer__rte th {
-    font-weight: 600;
-    background-color: rgb(0 0 0 / 0.04);
-  }
-
   .size-chart-drawer__empty {
     padding: 20px;
     border-radius: 8px;
@@ -525,19 +362,8 @@
     font-size: 0.8125rem;
   }
 
-  .size-chart-drawer__block + .size-chart-drawer__block,
-  .size-chart-drawer__image-wrap + .size-chart-drawer__rte,
-  .size-chart-drawer__note {
+  .size-chart-drawer__image-wrap + .size-chart-drawer__image-wrap {
     margin-top: 16px;
-  }
-
-  .size-chart-drawer__note {
-    padding: 12px 14px;
-    border-radius: 6px;
-    background-color: rgb(0 0 0 / 0.03);
-    font-size: 0.8125rem;
-    line-height: 1.5;
-    color: #555555;
   }
 
   @media (prefers-reduced-motion: reduce) {
