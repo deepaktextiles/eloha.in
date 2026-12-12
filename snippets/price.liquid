@@ -5,6 +5,7 @@
   @param {product} product_resource - The product to render
   @param {boolean} [show_unit_price] - Whether to show the unit price
   @param {boolean} [show_sale_price_first] - Whether to show the sale price first
+  @param {boolean} [show_mrp_label] - Whether to show the MRP prefix label on PDP
 {%- enddoc -%}
 
 {% render 'price-styles' %}
@@ -12,6 +13,7 @@
 {%- liquid
   assign show_unit_price = show_unit_price | default: false
   assign show_sale_price_first = show_sale_price_first | default: false
+  assign show_mrp_label = show_mrp_label | default: false
   assign selected_variant = product_resource.selected_or_first_available_variant
 
   assign is_product_card = false
@@ -102,6 +104,9 @@
 {%- endcapture -%}
 
 <div ref="priceContainer" class="price-container">
+  {% if show_mrp_label %}
+    <span class="price-mrp-label">{{ 'content.mrp_label' | t }}</span>
+  {% endif %}
   {% if has_volume_pricing %}
     {% comment %} Volume pricing display {% endcomment %}
     {% if show_compare_price %}
