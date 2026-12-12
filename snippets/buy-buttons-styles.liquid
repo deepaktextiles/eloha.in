@@ -15,6 +15,7 @@
   .product-form-buttons {
     display: flex;
     flex-wrap: wrap;
+    align-items: flex-start;
   }
 
   .product-form-buttons:not(:has(.quantity-rules)) {
@@ -29,6 +30,32 @@
     > *:not(.quantity-selector-wrapper, .quantity-rules, .quantity-label, .volume-pricing, .product-form-text__error) {
     flex: 1 1 var(--buy-button-preferred-width, 0);
     min-width: fit-content;
+  }
+
+  .product-form-buttons:not(.product-form-buttons--stacked) > .quantity-selector-wrapper {
+    flex: 0 0 100%;
+  }
+
+  .product-form-buttons:not(.product-form-buttons--stacked) .quantity-selector {
+    flex: 0 0 auto;
+    width: var(--quantity-selector-width, 124px);
+    max-width: 100%;
+  }
+
+  .product-form-buttons:not(.product-form-buttons--stacked)
+    > *:not(.quantity-selector-wrapper, .quantity-rules, .quantity-label, .volume-pricing, .product-form-text__error) {
+    flex: 1 1 calc(50% - var(--gap-sm));
+    min-width: 0;
+  }
+
+  .product-form-buttons:not(.product-form-buttons--stacked) .accelerated-checkout-block {
+    width: 100%;
+  }
+
+  @media screen and (max-width: 749px) {
+    .product-form-buttons:not(.product-form-buttons--stacked) .add-to-cart-button {
+      padding-inline: var(--padding-sm);
+    }
   }
 
   .product-form-buttons--stacked
