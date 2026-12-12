@@ -130,10 +130,10 @@
     },
     "color_palette": {
       "background": "#ffffff",
-      "foreground": "#3B2A2A",
-      "color1": "#BA1E1E",
+      "foreground": "#3b2a2a",
+      "color1": "#ba1e1e",
       "color2": "#6c6c6c",
-      "color3": "#a63160",
+      "color3": "#000000",
       "color4": "#af32c7"
     }
   },
