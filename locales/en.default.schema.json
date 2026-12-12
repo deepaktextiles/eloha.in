@@ -1100,6 +1100,7 @@
     "show_search": "Show search",
     "show_second_image_on_hover": "Show second image on hover",
     "show_swatch_label": "Text labels for swatches",
+    "show_inclusive_taxes": "Show inclusive of all taxes (PDP only)",
     "show_tax_info": "Tax information",
     // Font size or element dimensions setting
     "size": "Size",

@@ -98,4 +98,29 @@
     border-bottom: 19px solid transparent;
     border-inline-start: 4.1px solid red;
   }
+
+  product-price.product-price--pdp .price-container,
+  product-price.product-price--pdp [ref="priceContainer"] {
+    gap: 8px 10px;
+  }
+
+  product-price.product-price--pdp .price {
+    font-size: clamp(1.1875rem, 1.05rem + 0.4vw, 1.375rem);
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--color-foreground);
+  }
+
+  product-price.product-price--pdp .compare-at-price {
+    font-size: 0.9375rem;
+    font-weight: 400;
+  }
+
+  product-price.product-price--pdp .price-inclusive-tax {
+    margin: 4px 0 0;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1.4;
+    color: rgb(var(--color-rgb, var(--color-foreground-rgb)) / var(--opacity-70));
+  }
 {% endstylesheet %}
