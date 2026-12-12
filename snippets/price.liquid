@@ -93,6 +93,14 @@
   endif
 -%}
 
+{%- capture discount_badge_html -%}
+  {%- if discount_percent > 0 -%}
+    <div class="price-item__group price-item__discount">
+      <div class="product-item-discount">{{ discount_percent }}% off</div>
+    </div>
+  {%- endif -%}
+{%- endcapture -%}
+
 <div ref="priceContainer" class="price-container">
   {% if has_volume_pricing %}
     {% comment %} Volume pricing display {% endcomment %}
@@ -106,11 +114,7 @@
       <span class="visually-hidden">{{ 'content.price_range' | t }}&nbsp;</span>
       <bdi>{{ price_min }} - {{ price_max }}</bdi>
     </span>
-    {% if discount_percent > 0 %}
-      <span class="price-item__group price-item__discount">
-        <span class="price-discount-badge">{{ discount_percent }}% OFF</span>
-      </span>
-    {% endif %}
+    {{ discount_badge_html }}
   {% else %}
     {% comment %} Standard pricing display: render only the active branch (regular or sale) {% endcomment %}
     {% if show_compare_price %}
@@ -123,11 +127,7 @@
           <span class="visually-hidden">{{ 'content.price_regular' | t }}&nbsp;</span>
           <bdi>{{- compare_at_price -}}</bdi>
         </span>
-        {% if discount_percent > 0 %}
-          <span class="price-item__group price-item__discount">
-            <span class="price-discount-badge">{{ discount_percent }}% OFF</span>
-          </span>
-        {% endif %}
+        {{ discount_badge_html }}
       {% else %}
         <span class="price-item__group price-item--regular compare-at-price">
           <span class="visually-hidden">{{ 'content.price_regular' | t }}&nbsp;</span>
@@ -137,21 +137,13 @@
           <span class="visually-hidden">{{ 'content.price_sale' | t }}&nbsp;</span>
           <bdi>{{ price | default: '&nbsp;' }}</bdi>
         </span>
-        {% if discount_percent > 0 %}
-          <span class="price-item__group price-item__discount">
-            <span class="price-discount-badge">{{ discount_percent }}% OFF</span>
-          </span>
-        {% endif %}
+        {{ discount_badge_html }}
       {% endif %}
     {% else %}
       <span class="price"
         ><bdi>{{ price | default: '&nbsp;' }}</bdi></span
       >
-      {% if discount_percent > 0 %}
-        <span class="price-item__group price-item__discount">
-          <span class="price-discount-badge">{{ discount_percent }}% OFF</span>
-        </span>
-      {% endif %}
+      {{ discount_badge_html }}
     {% endif %}
   {% endif %}
   {%- if selected_variant.unit_price and show_unit_price %}
