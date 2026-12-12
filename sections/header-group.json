@@ -14,15 +14,23 @@
     "marqueenote_gU4Lir": {
       "type": "marqueenote",
       "blocks": {
+        "text_tkQy3a": {
+          "type": "text",
+          "settings": {
+            "icon": "|",
+            "text": "BUY MORE, SAVE MORE – EXTRA 20% OFF ON ₹5,000+"
+          }
+        },
         "text_afydFM": {
           "type": "text",
           "settings": {
             "icon": "|",
-            "text": "“Enhance your cup with a drizzle of raw honey or a squeeze of fresh lemon — both deepen the hibiscus bloom and add a gentle warmth that lingers long after the last sip.”"
+            "text": "SHOP ₹3,999+ & GET FLAT 15% OFF – USE CODE: ELOHA15"
           }
         }
       },
       "block_order": [
+        "text_tkQy3a",
         "text_afydFM"
       ],
       "name": "Marquee Note",

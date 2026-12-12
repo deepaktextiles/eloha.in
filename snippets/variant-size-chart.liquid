@@ -81,6 +81,8 @@
 
     assign fallback_image = block_settings.size_chart_fallback_image
     assign fallback_page = block_settings.size_chart_fallback_page
+    assign chart_image_widths = '1200, 1600, 2048, 2400'
+    assign chart_image_sizes = '(max-width: 749px) 95vw, 500px'
   %}
 
   <dialog-component
@@ -123,14 +125,14 @@
               <div class="size-chart-drawer__image-wrap">
                 {{
                   size_chart_mf.value
-                  | image_url: width: 1200
+                  | image_url: width: 2400
                   | image_tag:
                     loading: 'lazy',
                     decoding: 'async',
                     class: 'size-chart-drawer__image',
                     alt: heading_title,
-                    widths: '400, 600, 900, 1200',
-                    sizes: '(max-width: 749px) 92vw, 460px'
+                    widths: chart_image_widths,
+                    sizes: chart_image_sizes
                 }}
               </div>
             {% else %}
@@ -144,14 +146,14 @@
                 <div class="size-chart-drawer__image-wrap">
                   {{
                     sc_file
-                    | image_url: width: 1200
+                    | image_url: width: 2400
                     | image_tag:
                       loading: 'lazy',
                       decoding: 'async',
                       class: 'size-chart-drawer__image',
                       alt: heading_title,
-                      widths: '400, 600, 900, 1200',
-                      sizes: '(max-width: 749px) 92vw, 460px'
+                      widths: chart_image_widths,
+                      sizes: chart_image_sizes
                   }}
                 </div>
               {% endif %}
@@ -172,14 +174,14 @@
           <div class="size-chart-drawer__image-wrap">
             {{
               fallback_image
-              | image_url: width: 1200
+              | image_url: width: 2400
               | image_tag:
                 loading: 'lazy',
                 decoding: 'async',
                 class: 'size-chart-drawer__image',
                 alt: heading_title,
-                widths: '400, 600, 900, 1200',
-                sizes: '(max-width: 749px) 92vw, 460px'
+                widths: chart_image_widths,
+                sizes: chart_image_sizes
             }}
           </div>
         {% elsif fallback_page != blank %}
@@ -268,7 +270,7 @@
     margin: 0;
     padding: 0;
     padding-block: var(--safe-area-inset-top, 0px) var(--safe-area-inset-bottom, 0px);
-    width: min(460px, 100vw);
+    width: min(540px, 100vw);
     max-width: 100vw;
     height: 100dvh;
     max-height: 100dvh;
@@ -332,7 +334,8 @@
     width: 100%;
     overflow: hidden;
     border-radius: 6px;
-    border: 1px solid rgb(0 0 0 / 0.08);
+
+    background-color: #ffffff;
   }
 
   .size-chart-drawer__image {
