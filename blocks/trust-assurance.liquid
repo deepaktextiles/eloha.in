@@ -143,7 +143,7 @@
         class="trust-assurance-dialog__tabs"
         role="tablist"
         aria-label="{{ modal_title | escape }}"
-        on:keydown="/handleTabKeyDown"
+        on:keydown="trust-assurance/handleTabKeyDown"
       >
         <button
           type="button"
@@ -154,7 +154,7 @@
           tabindex="0"
           data-tab-index="0"
           class="trust-assurance-dialog__tab is-active"
-          on:click="/selectTab"
+          on:click="trust-assurance/selectTab"
         >
           <span class="trust-assurance-dialog__tab-icon" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -176,7 +176,7 @@
           tabindex="-1"
           data-tab-index="1"
           class="trust-assurance-dialog__tab"
-          on:click="/selectTab"
+          on:click="trust-assurance/selectTab"
         >
           <span class="trust-assurance-dialog__tab-icon" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -199,7 +199,7 @@
           tabindex="-1"
           data-tab-index="2"
           class="trust-assurance-dialog__tab"
-          on:click="/selectTab"
+          on:click="trust-assurance/selectTab"
         >
           <span class="trust-assurance-dialog__tab-icon" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -431,8 +431,11 @@
 
   /* Modal dialog */
   .trust-assurance-dialog {
-    width: min(560px, calc(100vw - 24px));
-    max-width: 560px;
+    position: fixed;
+    inset: 0;
+    width: min(650px, calc(100vw - 24px));
+    max-width: 650px;
+    height: fit-content;
     max-height: 88dvh;
     margin: auto;
     padding: 0;
@@ -446,13 +449,50 @@
 
   .trust-assurance-dialog[open] {
     display: flex;
+    animation: trustAssuranceFadeIn 180ms var(--animation-easing, ease-out) forwards;
+  }
+
+  .trust-assurance-dialog.dialog-closing {
+    animation: trustAssuranceFadeOut 150ms var(--animation-easing, ease-in) forwards;
+  }
+
+  @keyframes trustAssuranceFadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.98);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes trustAssuranceFadeOut {
+    from {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    to {
+      opacity: 0;
+      transform: translateY(10px) scale(0.98);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .trust-assurance-dialog[open],
+    .trust-assurance-dialog.dialog-closing {
+      animation: none;
+    }
   }
 
   @media screen and (max-width: 749px) {
     .trust-assurance-dialog {
       width: calc(100vw - 20px);
-      height: auto;
+      height: fit-content;
       max-height: 85dvh;
+      margin: auto;
       border-radius: 12px;
       padding: 0;
     }
@@ -505,30 +545,25 @@
 
   .trust-assurance-dialog__tabs {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
     padding: 0 22px 14px;
-    overflow-x: auto;
-    scrollbar-width: none;
     flex-shrink: 0;
-  }
-
-  .trust-assurance-dialog__tabs::-webkit-scrollbar {
-    display: none;
   }
 
   .trust-assurance-dialog__tab {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
     flex: 0 0 auto;
-    padding: 8px 13px;
+    padding: 7px 11px;
     border-radius: 8px;
     border: 1px solid #dedede;
     background-color: #ffffff;
     color: #222222;
     font-family: var(--font-body--family);
-    font-size: 0.8125rem;
+    font-size: 0.78125rem;
     font-weight: 500;
     line-height: 1.2;
     white-space: nowrap;
