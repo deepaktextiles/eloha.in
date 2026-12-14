@@ -214,7 +214,7 @@
               "type": "_product-list-text",
               "name": "t:names.collection_title",
               "settings": {
-                "text": "<h3>{{ closest.collection.title }}</h3>",
+                "text": "<h3><strong>{{ closest.collection.title }}</strong></h3>",
                 "width": "fit-content",
                 "max_width": "normal",
                 "alignment": "left",
@@ -735,7 +735,7 @@
         "card_HiE39V": {
           "type": "card",
           "settings": {
-            "image": "shopify://shop_images/TP20044T-2_666d9189-d45a-4152-ac6c-6029b3949033.jpg",
+            "image": "shopify://shop_images/9ea27ebcb36303e484283811c6009db2.jpg",
             "card_link": "",
             "button_text": "Shop Now",
             "btn_bg_color": "",
@@ -746,8 +746,8 @@
         "card_JaJ7Te": {
           "type": "card",
           "settings": {
-            "image": "shopify://shop_images/TP20044T-2_666d9189-d45a-4152-ac6c-6029b3949033.jpg",
-            "card_link": "",
+            "image": "shopify://shop_images/92d0f99507e041858dd3a787c36d0167.jpg",
+            "card_link": "#",
             "button_text": "Shop Now",
             "btn_bg_color": "",
             "btn_text_color": "",
