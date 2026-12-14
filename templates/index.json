@@ -9,51 +9,20 @@
  */
 {
   "sections": {
-    "slider_banner_NUGYpr": {
+    "slider_banner_4nTY3x": {
       "type": "sliderBanner",
       "blocks": {
-        "banner_zRKtTh": {
+        "banner_wqUiJt": {
           "type": "banner",
           "settings": {
-            "desktop_image": "shopify://shop_images/Frame_1.png",
-            "banner_link": ""
-          }
-        },
-        "banner_mQAELT": {
-          "type": "banner",
-          "settings": {
-            "desktop_image": "shopify://shop_images/Frame_6.png",
-            "banner_link": ""
-          }
-        },
-        "banner_FmegLF": {
-          "type": "banner",
-          "settings": {
-            "desktop_image": "shopify://shop_images/Frame_4.png",
-            "banner_link": ""
-          }
-        },
-        "banner_Y6DmUY": {
-          "type": "banner",
-          "settings": {
-            "desktop_image": "shopify://shop_images/Madhubani_Project_Report_Cover.png",
-            "banner_link": ""
-          }
-        },
-        "banner_qNUz9k": {
-          "type": "banner",
-          "settings": {
-            "desktop_image": "shopify://shop_images/Frame_3.png",
+            "desktop_image": "shopify://shop_images/WhatsApp_Image_2026-12-14_at_4.03.49_PM.jpg",
+            "mobile_image": "shopify://shop_images/WhatsApp_Image_2026-12-14_at_4.03.50_PM.jpg",
             "banner_link": ""
           }
         }
       },
       "block_order": [
-        "banner_zRKtTh",
-        "banner_mQAELT",
-        "banner_FmegLF",
-        "banner_Y6DmUY",
-        "banner_qNUz9k"
+        "banner_wqUiJt"
       ],
       "name": "Eloha Hero Carousel",
       "settings": {}
@@ -150,31 +119,31 @@
         "price_card_86L4hP": {
           "type": "price_card",
           "settings": {
-            "image": "shopify://shop_images/dec-s.jpg",
+            "image": "shopify://shop_images/x_3.png",
             "link": "",
             "title": "699"
-          }
-        },
-        "price_card_CVHdAW": {
-          "type": "price_card",
-          "settings": {
-            "image": "shopify://shop_images/dec-m.jpg",
-            "link": "",
-            "title": "799"
           }
         },
         "price_card_9NXHFW": {
           "type": "price_card",
           "settings": {
-            "image": "shopify://shop_images/dec-l.jpg",
+            "image": "shopify://shop_images/x_2.png",
             "link": "",
             "title": "999"
+          }
+        },
+        "price_card_CVHdAW": {
+          "type": "price_card",
+          "settings": {
+            "image": "shopify://shop_images/x_4.png",
+            "link": "",
+            "title": "799"
           }
         },
         "price_card_iDGqE7": {
           "type": "price_card",
           "settings": {
-            "image": "shopify://shop_images/dec-xl.jpg",
+            "image": "shopify://shop_images/x_5.png",
             "link": "",
             "title": "999"
           }
@@ -182,7 +151,7 @@
         "price_card_re4cWB": {
           "type": "price_card",
           "settings": {
-            "image": "shopify://shop_images/dec-xxl.jpg",
+            "image": "shopify://shop_images/x_6.png",
             "link": "",
             "title": "999"
           }
@@ -190,8 +159,8 @@
       },
       "block_order": [
         "price_card_86L4hP",
-        "price_card_CVHdAW",
         "price_card_9NXHFW",
+        "price_card_CVHdAW",
         "price_card_iDGqE7",
         "price_card_re4cWB"
       ],
@@ -500,6 +469,7 @@
                 "show_sale_price_first": true,
                 "show_installments": false,
                 "show_tax_info": false,
+                "show_inclusive_taxes": true,
                 "type_preset": "h6",
                 "width": "100%",
                 "alignment": "left",
@@ -1018,7 +988,7 @@
     }
   },
   "order": [
-    "slider_banner_NUGYpr",
+    "slider_banner_4nTY3x",
     "hero_jVaWmY",
     "price_badges_Jwfxkk",
     "arch_slider_diwali",
