@@ -9,6 +9,7 @@
     --section-card-btn-hover-text: {{ section.settings.btn_hover_text_color | default: '#000000' }};
     --section-card-btn-hover-border: {{ section.settings.btn_hover_border_color | default: section.settings.btn_border_color | default: '#000000' }};
     --card-btn-wrap-bg: {{ section.settings.card_button_wrap_bg | default: '#ffffff' }};
+    --card-media-ratio: {{ section.settings.image_ratio | default: '3 / 4' }};
   "
 >
   <div class="section">
@@ -32,19 +33,23 @@
             <div class="swiper-slide custom-card" {{ block.shopify_attributes }}>
               <div class="card-inner">
                 {% if block.settings.image %}
-                  {% if block.settings.card_link != blank %}
-                    <a href="{{ block.settings.card_link }}">
-                  {% endif %}
+                  <div class="custom-card-media">
+                    {% if block.settings.card_link != blank %}
+                      <a href="{{ block.settings.card_link }}">
+                    {% endif %}
 
-                  <img
-                    src="{{ block.settings.image | image_url: width: 800 }}"
-                    alt="{{ block.settings.image.alt | escape }}"
-                    loading="lazy"
-                  >
+                    <img
+                      src="{{ block.settings.image | image_url: width: 900 }}"
+                      alt="{{ block.settings.image.alt | escape }}"
+                      width="{{ block.settings.image.width }}"
+                      height="{{ block.settings.image.height }}"
+                      loading="lazy"
+                    >
 
-                  {% if block.settings.card_link != blank %}
-                    </a>
-                  {% endif %}
+                    {% if block.settings.card_link != blank %}
+                      </a>
+                    {% endif %}
+                  </div>
                 {% endif %}
 
                 {% if block.settings.button_text != blank %}
@@ -159,14 +164,26 @@
   border-radius: 12px;
 }
 
-.card-inner a {
+#CustomImageCards-{{ section.id }} .custom-card-media {
+  width: 100%;
+  aspect-ratio: var(--card-media-ratio, 3 / 4);
+  overflow: hidden;
+  background: #f4f2ef;
+  flex: 1 0 auto;
+}
+
+#CustomImageCards-{{ section.id }} .custom-card-media a {
   display: block;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
 }
 
-.card-inner img {
+#CustomImageCards-{{ section.id }} .custom-card-media img {
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
   display: block;
   transition: transform 0.5s ease;
 }
@@ -467,6 +484,18 @@
       "id": "enable_loop",
       "label": "Loop Carousel",
       "default": false
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Card Image Aspect Ratio",
+      "options": [
+        { "value": "3 / 4", "label": "Portrait (3:4)" },
+        { "value": "4 / 5", "label": "Tall Portrait (4:5)" },
+        { "value": "2 / 3", "label": "Editorial Portrait (2:3)" },
+        { "value": "1 / 1", "label": "Square (1:1)" }
+      ],
+      "default": "3 / 4"
     },
     {
       "type": "header",
