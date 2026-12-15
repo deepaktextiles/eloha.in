@@ -735,7 +735,7 @@
         "card_HiE39V": {
           "type": "card",
           "settings": {
-            "image": "shopify://shop_images/9ea27ebcb36303e484283811c6009db2.jpg",
+            "image": "shopify://shop_images/9ea27ebcb36303e484283811c6009db2.png",
             "card_link": "",
             "button_text": "Shop Now",
             "btn_bg_color": "",
@@ -757,7 +757,7 @@
         "card_DRn7L8": {
           "type": "card",
           "settings": {
-            "image": "shopify://shop_images/TP9343T-2_f3a2ca4d-ccec-4595-8cbf-f0c490d361fa.jpg",
+            "image": "shopify://shop_images/Mga0Anvk_4b9ff143a80f475e8a3538cb0b30a7d5.jpg",
             "card_link": "",
             "button_text": "Shop Now",
             "btn_bg_color": "",
@@ -806,6 +806,7 @@
         "autoplay": false,
         "autoplay_speed": 4,
         "enable_loop": false,
+        "image_ratio": "3 / 4",
         "btn_bg_color": "#000000",
         "btn_text_color": "#ffffff",
         "btn_border_color": "#000000",

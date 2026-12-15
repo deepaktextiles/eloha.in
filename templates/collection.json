@@ -14,7 +14,10 @@
       "blocks": {
         "breadcrumbs_collection": {
           "type": "breadcrumbs",
-          "settings": {}
+          "settings": {
+            "collection_fallback": "all_products"
+          },
+          "blocks": {}
         },
         "text_tqQTNE": {
           "type": "text",
@@ -45,6 +48,7 @@
         "text_twGGkJ": {
           "type": "text",
           "name": "t:names.description",
+          "disabled": true,
           "settings": {
             "text": "{{ closest.collection.description }}",
             "width": "fit-content",
@@ -118,7 +122,7 @@
             "heading_font_size": 16,
             "label_font_weight": "500",
             "label_font_size": 13,
-            "text_label_case": "default",
+            "text_label_case": "uppercase",
             "show_swatch_label": false,
             "show_filter_label": true,
             "enable_sorting": true,
@@ -199,6 +203,7 @@
                 "show_sale_price_first": true,
                 "show_installments": false,
                 "show_tax_info": false,
+                "show_inclusive_taxes": true,
                 "type_preset": "h6",
                 "width": "100%",
                 "alignment": "left",
@@ -244,7 +249,7 @@
       "settings": {
         "layout_type": "grid",
         "product_card_size": "medium",
-        "mobile_product_card_size": "small",
+        "mobile_product_card_size": "large",
         "enable_infinite_scroll": true,
         "products_per_page": 24,
         "product_grid_width": "centered",
