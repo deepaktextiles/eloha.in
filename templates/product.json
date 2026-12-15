@@ -233,7 +233,7 @@
                 "size_chart_label": "View Size Chart",
                 "size_chart_drawer_title": "Size Chart",
                 "size_chart_metafield": "custom.size_chart",
-                "size_chart_option_name": "Please select a size.  ",
+                "size_chart_option_name": "Size",
                 "only_show_with_size_chart": false,
                 "size_chart_fallback_page": "",
                 "padding-block-start": 0,

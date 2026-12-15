@@ -1,7 +1,7 @@
 {% doc %}
-  Renders either the inline Size Chart trigger button or a Top-Layer right-hand
-  slide-out sidebar drawer populated from a product metafield (Image, File, Page, or Rich text)
-  with optional fallback page or image.
+  Renders either the inline Size Chart trigger button or a centered Top-Layer
+  front popup modal with a top-to-bottom transition, populated from a product metafield
+  (Image, File, Page, or Rich text) with optional fallback page or image.
 
   @param {string} mode - Either 'trigger' or 'drawer'
   @param {string} drawer_id - Unique DOM ID for the dialog-component element
@@ -82,7 +82,7 @@
     assign fallback_image = block_settings.size_chart_fallback_image
     assign fallback_page = block_settings.size_chart_fallback_page
     assign chart_image_widths = '1200, 1600, 2048, 2400'
-    assign chart_image_sizes = '(max-width: 749px) 95vw, 500px'
+    assign chart_image_sizes = '(max-width: 749px) 92vw, 580px'
   %}
 
   <dialog-component
@@ -91,7 +91,7 @@
   >
     <dialog
       ref="dialog"
-      class="dialog-drawer color-custom-drawer size-chart-drawer__dialog"
+      class="dialog-modal color-custom-popover size-chart-drawer__dialog"
       scroll-lock
       aria-labelledby="{{ heading_id }}"
     >
@@ -264,29 +264,66 @@
 
   .size-chart-drawer .size-chart-drawer__dialog {
     position: fixed;
-    inset-block: 0;
-    inset-inline-start: auto;
-    inset-inline-end: 0;
-    margin: 0;
+    inset: 0;
+    margin: auto;
     padding: 0;
-    padding-block: var(--safe-area-inset-top, 0px) var(--safe-area-inset-bottom, 0px);
-    width: min(540px, 100vw);
-    max-width: 100vw;
-    height: 100dvh;
-    max-height: 100dvh;
-    border: 0;
-    border-inline-start: var(--style-border-drawer, 1px solid rgb(0 0 0 / 0.1));
-    border-radius: 0;
+    width: min(620px, calc(100vw - 24px));
+    max-width: 620px;
+    height: fit-content;
+    max-height: 88dvh;
+    border: 1px solid rgb(0 0 0 / 0.1);
+    border-radius: 12px;
     background-color: #ffffff;
     color: #1a1a1a;
     overflow: hidden;
-    box-shadow: -8px 0 32px rgb(0 0 0 / 0.16);
+    box-shadow: 0 20px 48px rgb(0 0 0 / 0.22);
     box-sizing: border-box;
   }
 
   .size-chart-drawer .size-chart-drawer__dialog[open] {
     display: flex;
     flex-direction: column;
+    animation: sizeChartDropIn 260ms var(--animation-easing, cubic-bezier(0.22, 1, 0.36, 1)) forwards;
+  }
+
+  .size-chart-drawer .size-chart-drawer__dialog.dialog-closing {
+    animation: sizeChartDropOut 200ms var(--animation-easing, ease-in) forwards;
+  }
+
+  @keyframes sizeChartDropIn {
+    from {
+      opacity: 0;
+      transform: translateY(-40px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes sizeChartDropOut {
+    from {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    to {
+      opacity: 0;
+      transform: translateY(-28px);
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .size-chart-drawer .size-chart-drawer__dialog {
+      width: calc(100vw - 24px);
+      max-width: calc(100vw - 24px);
+      height: fit-content;
+      max-height: 86dvh;
+      margin: auto;
+      padding: 0;
+      border-radius: 12px;
+    }
   }
 
   .size-chart-drawer .size-chart-drawer__dialog::backdrop {
@@ -372,6 +409,11 @@
   @media (prefers-reduced-motion: reduce) {
     .variant-size-chart__trigger {
       transition: none;
+    }
+
+    .size-chart-drawer .size-chart-drawer__dialog[open],
+    .size-chart-drawer .size-chart-drawer__dialog.dialog-closing {
+      animation: none;
     }
   }
 {% endstylesheet %}
