@@ -28,12 +28,14 @@
 {% render 'deferred-media-video-styles' %}
 
 {% if section.settings.enable_sticky_add_to_cart %}
+  {% render 'dialog-styles' %}
   {% render 'fly-to-cart-styles' %}
 
   {% liquid
     assign current_variant = product.selected_or_first_available_variant
     # Get the initial quantity based on quantity rules
     assign initial_quantity = current_variant.quantity_rule.min | default: 1
+    assign sticky_dialog_id = 'StickyMediaDialog-' | append: section.id
   %}
 
   <sticky-add-to-cart
@@ -55,8 +57,13 @@
         assign image_to_show = current_variant.featured_image | default: product.featured_image
       %}
       {% if image_to_show %}
-        <div
-          class="sticky-add-to-cart__image"
+        <button
+          type="button"
+          class="button-unstyled sticky-add-to-cart__image sticky-add-to-cart__image-btn"
+          on:click="sticky-add-to-cart/openMediaPopup"
+          aria-haspopup="dialog"
+          aria-controls="{{ sticky_dialog_id }}"
+          aria-label="View product images and options"
         >
           {% assign image_alt = image_to_show.alt | default: product.title | escape %}
           {{
@@ -71,7 +78,7 @@
               sizes: null,
               ref: 'productImage'
           }}
-        </div>
+        </button>
       {% endif %}
 
       {% liquid
@@ -169,6 +176,148 @@
         </span>
       </button>
     </div>
+
+    {% liquid
+      assign popup_main_media = current_variant.featured_media | default: product.featured_media
+      assign popup_active_media_id = popup_main_media.id
+    %}
+    <dialog-component
+      id="{{ sticky_dialog_id }}"
+      class="sticky-media-dialog-wrapper"
+      ref="mediaDialog"
+    >
+      <dialog
+        ref="dialog"
+        class="dialog-modal color-custom-popover sticky-media-dialog"
+        scroll-lock
+        aria-labelledby="StickyMediaTitle-{{ section.id }}"
+      >
+        <div class="sticky-media-dialog__header">
+          <h2
+            id="StickyMediaTitle-{{ section.id }}"
+            class="sticky-media-dialog__heading"
+          >
+            {{- product.title | escape -}}
+          </h2>
+          <button
+            type="button"
+            class="button-unstyled sticky-media-dialog__close"
+            on:click="/closeDialog"
+            aria-label="{{ 'accessibility.close_dialog' | t }}"
+          >
+            {{- 'icon-close.svg' | inline_asset_content -}}
+          </button>
+        </div>
+
+        <div class="sticky-media-dialog__body">
+          {% if popup_main_media != blank %}
+            <div class="sticky-media-dialog__gallery">
+              <div class="sticky-media-dialog__stage">
+                <img
+                  src="{{ popup_main_media.preview_image | image_url: width: 1200 }}"
+                  alt="{{ popup_main_media.alt | default: product.title | escape }}"
+                  width="{{ popup_main_media.preview_image.width | default: 800 }}"
+                  height="{{ popup_main_media.preview_image.height | default: 1000 }}"
+                  class="sticky-media-dialog__main-img"
+                  ref="popupMainImage"
+                  loading="lazy"
+                >
+              </div>
+
+              {% if product.media.size > 1 %}
+                <div class="sticky-media-dialog__thumbs" aria-label="Product images">
+                  {% for media in product.media limit: 12 %}
+                    {% if media.preview_image != blank %}
+                      {% assign is_active_media = false %}
+                      {% if media.id == popup_active_media_id %}
+                        {% assign is_active_media = true %}
+                      {% elsif popup_active_media_id == blank and forloop.first %}
+                        {% assign is_active_media = true %}
+                      {% endif %}
+                      <button
+                        type="button"
+                        class="button-unstyled sticky-media-dialog__thumb{% if is_active_media %} is-selected{% endif %}"
+                        data-media-id="{{ media.id }}"
+                        data-full-src="{{ media.preview_image | image_url: width: 1200 }}"
+                        data-full-alt="{{ media.alt | default: product.title | escape }}"
+                        aria-pressed="{% if is_active_media %}true{% else %}false{% endif %}"
+                        aria-label="{{ product.title | escape }} image {{ forloop.index }}"
+                        on:click="sticky-add-to-cart/selectPopupMedia"
+                      >
+                        <img
+                          src="{{ media.preview_image | image_url: width: 180 }}"
+                          alt="{{ media.alt | default: product.title | escape }}"
+                          width="64"
+                          height="76"
+                          loading="lazy"
+                        >
+                      </button>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+          {% endif %}
+
+          <div class="sticky-media-dialog__details">
+            <div class="sticky-media-dialog__price" ref="popupPriceContainer">
+              {% render 'price', product_resource: product, show_sale_price_first: true %}
+            </div>
+
+            {% unless product.has_only_default_variant %}
+              <div class="sticky-media-dialog__options" ref="popupOptions">
+                {% for product_option in product.options_with_values %}
+                  <div class="sticky-media-dialog__option-group">
+                    <span class="sticky-media-dialog__option-label">
+                      {{ product_option.name | escape }}:
+                      <strong>{{ product_option.selected_value | escape }}</strong>
+                    </span>
+                    <div class="sticky-media-dialog__option-values">
+                      {% for option_value in product_option.values %}
+                        <button
+                          type="button"
+                          class="sticky-media-dialog__option-btn{% if option_value.selected %} is-selected{% endif %}"
+                          data-option-name="{{ product_option.name | escape }}"
+                          data-option-value="{{ option_value | escape }}"
+                          {% if option_value.variant.featured_media != blank %}
+                            data-media-id="{{ option_value.variant.featured_media.id }}"
+                          {% endif %}
+                          aria-pressed="{% if option_value.selected %}true{% else %}false{% endif %}"
+                          {% if option_value.available == false %}
+                            data-unavailable="true"
+                          {% endif %}
+                          on:click="sticky-add-to-cart/selectPopupOption"
+                        >
+                          {{- option_value | escape -}}
+                        </button>
+                      {% endfor %}
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endunless %}
+
+            <button
+              type="button"
+              class="sticky-media-dialog__atc add-to-cart-button button"
+              ref="popupAddToCartButton"
+              on:click="sticky-add-to-cart/handlePopupAddToCart"
+              {% unless current_variant.available %}
+                disabled
+              {% endunless %}
+            >
+              {%- if current_variant.available -%}
+                {{- 'products.product.add_to_cart' | t -}}
+              {%- elsif current_variant == blank -%}
+                {{- 'products.product.unavailable' | t -}}
+              {%- else -%}
+                {{- 'products.product.sold_out' | t -}}
+              {%- endif -%}
+            </button>
+          </div>
+        </div>
+      </dialog>
+    </dialog-component>
   </sticky-add-to-cart>
 
   {% render 'add-to-cart-button-styles' %}
@@ -192,32 +341,20 @@
     transform: translateX(-50%) translateY(calc(100% + 40px));
     z-index: calc(var(--layer-sticky) - 1); /* Below sticky header */
     display: flex;
-    width: min(680px, calc(100vw - 32px));
-    border-radius: calc(
-      var(--style-border-radius-buttons-primary) + min(var(--padding-sm), var(--style-border-radius-buttons-primary))
-    );
-    box-shadow: var(--shadow-popover);
-    padding: var(--padding-sm) var(--padding-md);
+    width: min(720px, calc(100vw - 32px));
+    border: 0;
+    border-radius: 14px;
+    background-color: rgb(var(--color-background-rgb) / 0.96);
+    backdrop-filter: blur(18px) saturate(160%);
+    box-shadow: 0 14px 38px rgb(0 0 0 / 0.12), 0 4px 12px rgb(0 0 0 / 0.06);
+    padding: 10px 14px;
     /* Layout styling */
     align-items: center;
-    gap: var(--gap-md);
+    gap: 14px;
 
     @starting-style {
       opacity: 0;
       transform: translateX(-50%) translateY(calc(100% + 40px));
-    }
-
-    &::before {
-      --border: 2px;
-      content: '';
-      position: absolute;
-      inset: calc(var(--border) * -1);
-      background: linear-gradient(var(--color-background) 0 100%), linear-gradient(hsl(0 0% 0% / 0.15) 0 100%);
-      background-clip: content-box, border-box;
-      border: var(--border) solid #0000;
-      border-radius: inherit;
-      z-index: -1;
-      backdrop-filter: blur(20px) saturate(180%) brightness(1.5);
     }
   }
 
@@ -250,14 +387,34 @@
     aspect-ratio: 1;
     height: var(--height-buy-buttons);
     overflow: hidden;
-    border-radius: var(--style-border-radius-buttons-primary);
+    border-radius: 8px;
     background: var(--color-background-secondary);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.08);
+  }
+
+  .sticky-add-to-cart__image-btn {
+    padding: 0;
+    border: 0;
+    cursor: pointer;
+    position: relative;
+    transition: transform 150ms ease, box-shadow 150ms ease;
+  }
+
+  .sticky-add-to-cart__image-btn:hover {
+    transform: scale(1.04);
+    box-shadow: 0 3px 10px rgb(0 0 0 / 0.14);
+  }
+
+  .sticky-add-to-cart__image-btn:focus-visible {
+    outline: 2px solid #c20000;
+    outline-offset: 2px;
   }
 
   .sticky-add-to-cart__image-img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    display: block;
   }
 
   .sticky-add-to-cart__info {
@@ -266,9 +423,11 @@
   }
 
   .sticky-add-to-cart__title {
-    font-size: var(--font-paragraph-medium--size);
-    font-weight: var(--font-weight-semibold);
-    line-height: var(--font-paragraph--line-height);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: var(--color-foreground);
     margin: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -276,13 +435,31 @@
   }
 
   .sticky-add-to-cart__variant {
-    color: rgb(var(--color-foreground-rgb) / var(--opacity-subdued-text));
-    font-size: var(--font-paragraph-small--size);
-    margin-top: var(--margin-3xs);
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin-top: 4px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background-color: #c20000;
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: 0.02em;
   }
 
   .sticky-add-to-cart__price {
     flex-shrink: 0;
+  }
+
+  @media screen and (min-width: 750px) {
+    .sticky-add-to-cart__price {
+      padding-inline-start: 14px;
+      border-inline-start: 1px solid rgb(var(--color-foreground-rgb) / var(--opacity-10));
+    }
   }
 
   .sticky-add-to-cart__price .price-container,
@@ -304,12 +481,312 @@
     font-size: 0.8125rem;
     font-weight: 400;
     font-variant-numeric: tabular-nums;
-    color: rgb(var(--color-foreground-rgb) / var(--opacity-60, 0.6));
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-60));
   }
 
-  .sticky-add-to-cart__button {
-    height: var(--height-buy-buttons);
+  .sticky-add-to-cart__bar .sticky-add-to-cart__button.add-to-cart-button {
+    --button-padding-block: 0;
+    --button-padding-inline: 14px;
+
+    height: 36px;
+    min-height: 36px;
     position: relative;
+    border-radius: 8px;
+    padding-block: 0;
+    padding-inline: 14px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    box-shadow: 0 4px 14px rgb(0 0 0 / 0.14);
+    transition: transform 150ms ease, box-shadow 150ms ease, opacity 150ms ease;
+  }
+
+  .sticky-add-to-cart__bar .sticky-add-to-cart__button .svg-wrapper,
+  .sticky-add-to-cart__bar .sticky-add-to-cart__button svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .sticky-add-to-cart__button:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sticky-add-to-cart__button {
+      transition: none;
+    }
+
+    .sticky-add-to-cart__button:hover:not(:disabled) {
+      transform: none;
+    }
+
+    .sticky-add-to-cart__image-btn:hover {
+      transform: none;
+    }
+
+    .sticky-media-dialog[open],
+    .sticky-media-dialog.dialog-closing {
+      animation: none;
+    }
+  }
+
+  /* Sticky Image & Variant Popup */
+  .sticky-media-dialog-wrapper {
+    display: contents;
+  }
+
+  .sticky-media-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    padding: 0;
+    width: min(680px, calc(100vw - 24px));
+    max-width: 680px;
+    height: fit-content;
+    max-height: 88dvh;
+    border: 0;
+    border-radius: 14px;
+    background-color: #ffffff;
+    color: #1a1a1a;
+    overflow: hidden;
+    box-shadow: 0 24px 56px rgb(0 0 0 / 0.22);
+    box-sizing: border-box;
+    flex-direction: column;
+  }
+
+  .sticky-media-dialog[open] {
+    display: flex;
+    animation: stickyPopupIn 220ms var(--animation-easing, cubic-bezier(0.22, 1, 0.36, 1)) forwards;
+  }
+
+  .sticky-media-dialog.dialog-closing {
+    animation: stickyPopupOut 170ms var(--animation-easing, ease-in) forwards;
+  }
+
+  @keyframes stickyPopupIn {
+    from {
+      opacity: 0;
+      transform: translateY(-28px) scale(0.98);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes stickyPopupOut {
+    from {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    to {
+      opacity: 0;
+      transform: translateY(-20px) scale(0.98);
+    }
+  }
+
+  .sticky-media-dialog::backdrop {
+    background: rgb(0 0 0 / 0.48);
+  }
+
+  .sticky-media-dialog__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px;
+    border-block-end: 1px solid #ededed;
+    flex-shrink: 0;
+  }
+
+  .sticky-media-dialog__heading {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #1a1a1a;
+  }
+
+  .sticky-media-dialog__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    color: #555555;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .sticky-media-dialog__close:hover {
+    background-color: #f4f4f4;
+    color: #111111;
+  }
+
+  .sticky-media-dialog__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 20px;
+    padding: 20px;
+    overflow-y: auto;
+    align-items: start;
+  }
+
+  .sticky-media-dialog__stage {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    border-radius: 10px;
+    overflow: hidden;
+    background-color: #f7f7f7;
+  }
+
+  .sticky-media-dialog__main-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .sticky-media-dialog__thumbs {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .sticky-media-dialog__thumb {
+    flex: 0 0 auto;
+    width: 56px;
+    height: 68px;
+    border-radius: 7px;
+    overflow: hidden;
+    border: 2px solid #e5e5e5;
+    padding: 0;
+    cursor: pointer;
+    opacity: 0.72;
+    transition: border-color 150ms ease, opacity 150ms ease;
+  }
+
+  .sticky-media-dialog__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .sticky-media-dialog__thumb:hover {
+    opacity: 0.95;
+  }
+
+  .sticky-media-dialog__thumb.is-selected {
+    border-color: #c20000;
+    opacity: 1;
+    box-shadow: 0 0 0 1px #c20000;
+  }
+
+  .sticky-media-dialog__details {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .sticky-media-dialog__price .price {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #111111;
+  }
+
+  .sticky-media-dialog__options {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .sticky-media-dialog__option-label {
+    display: block;
+    font-size: 0.8125rem;
+    color: #555555;
+    margin-bottom: 8px;
+  }
+
+  .sticky-media-dialog__option-label strong {
+    color: #c20000;
+  }
+
+  .sticky-media-dialog__option-values {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .sticky-media-dialog__option-btn {
+    min-width: 42px;
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid #d4d4d4;
+    background-color: #ffffff;
+    color: #1a1a1a;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  .sticky-media-dialog__option-btn:hover {
+    border-color: #c20000;
+  }
+
+  .sticky-media-dialog__option-btn.is-selected {
+    background-color: #c20000;
+    border-color: #c20000;
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .sticky-media-dialog__option-btn[data-unavailable='true'] {
+    opacity: 0.55;
+    text-decoration: line-through;
+  }
+
+  .sticky-media-dialog__atc {
+    width: 100%;
+    height: var(--height-buy-buttons);
+    border-radius: 8px;
+    font-weight: 600;
+  }
+
+  @media screen and (max-width: 749px) {
+    .sticky-media-dialog {
+      width: calc(100vw - 20px);
+      max-width: calc(100vw - 20px);
+      height: fit-content;
+      max-height: 86dvh;
+      margin: auto;
+      padding: 0;
+      border-radius: 14px;
+    }
+
+    .sticky-media-dialog__body {
+      grid-template-columns: 1fr;
+      gap: 14px;
+      padding: 16px;
+    }
+
+    .sticky-media-dialog__stage {
+      max-height: 280px;
+      aspect-ratio: auto;
+    }
+
+    .sticky-media-dialog__main-img {
+      max-height: 280px;
+      object-fit: contain;
+    }
   }
 
   /* Mobile adjustments */
@@ -318,15 +795,14 @@
       bottom: 0;
       width: 100%;
       max-width: none;
+      border: 0;
       border-radius: 0;
+      gap: 10px;
+      box-shadow: 0 -8px 28px rgb(0 0 0 / 0.1);
 
       /* Full-bleed bar touches the physical bottom edge (viewport-fit=cover); keep the
          controls above the home indicator while the background fills the safe area */
-      padding-block-end: calc(var(--padding-sm) + var(--safe-area-inset-bottom));
-
-      &::before {
-        --border: 1px;
-      }
+      padding: 10px 14px calc(10px + var(--safe-area-inset-bottom));
     }
 
     .sticky-add-to-cart__bar .add-to-cart-text__content {
@@ -337,12 +813,28 @@
       padding-inline-start: 0;
     }
 
-    .sticky-add-to-cart__title {
-      font-size: var(--font-paragraph--size);
+    .sticky-add-to-cart__image {
+      height: 42px;
     }
 
-    .sticky-add-to-cart__button {
-      padding: var(--padding-lg);
+    .sticky-add-to-cart__title {
+      font-size: 0.875rem;
+    }
+
+    .sticky-add-to-cart__variant {
+      margin-top: 3px;
+      padding: 1px 7px;
+      font-size: 0.6875rem;
+    }
+
+    .sticky-add-to-cart__bar .sticky-add-to-cart__button.add-to-cart-button {
+      --button-padding-block: 0;
+      --button-padding-inline: 0;
+
+      padding: 6px;
+      height: 38px;
+      min-height: 38px;
+      width: 38px;
     }
 
     .sticky-add-to-cart__price .price {
@@ -351,10 +843,6 @@
 
     .sticky-add-to-cart__price .compare-at-price {
       font-size: 0.75rem;
-    }
-
-    .sticky-add-to-cart__button {
-      width: var(--height-buy-buttons);
     }
 
     sticky-add-to-cart:not([data-variant-available='true']) .add-to-cart-text__content {
@@ -366,14 +854,14 @@
     }
   }
 
-  /* Small mobile - hide text content and compare price */
-  @media screen and (max-width: 389px) {
-    .sticky-add-to-cart__bar {
-      .compare-at-price {
-        display: none;
-      }
+  @media screen and (max-width: 520px) {
+    .sticky-add-to-cart__bar .compare-at-price {
+      display: none;
     }
+  }
 
+  /* Small mobile - hide text content and keep compact title/variant */
+  @media screen and (max-width: 389px) {
     .sticky-add-to-cart__title {
       display: none;
     }
@@ -389,7 +877,8 @@
     }
 
     .sticky-add-to-cart__info[data-single-option='true'] .sticky-add-to-cart__variant {
-      display: block;
+      display: inline-block;
+      max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;

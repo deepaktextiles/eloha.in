@@ -31,6 +31,11 @@ import { StandardEvents, ProductSelectEvent, CartLinesUpdateEvent, CartErrorEven
  * @property {HTMLElement} quantityDisplay - Quantity display container
  * @property {HTMLElement} quantityNumber - Quantity number element
  * @property {HTMLImageElement} productImage - Product image element
+ * @property {HTMLElement} [mediaDialog] - Product media & variant popup dialog component
+ * @property {HTMLImageElement} [popupMainImage] - Popup main preview image
+ * @property {HTMLElement} [popupPriceContainer] - Popup price wrapper
+ * @property {HTMLElement} [popupOptions] - Popup option groups wrapper
+ * @property {HTMLButtonElement} [popupAddToCartButton] - Popup Add to cart button
  */
 
 /**
@@ -169,6 +174,108 @@ class StickyAddToCartComponent extends Component {
     this.#targetAddToCartButton = productForm.querySelector('[ref="addToCartButton"]');
   }
 
+  /**
+   * Opens the sticky image & variant quick-view popup modal.
+   */
+  openMediaPopup = () => {
+    const dialogComponent = /** @type {(HTMLElement & { showDialog?: () => void }) | undefined} */ (
+      this.refs.mediaDialog
+    );
+    if (!dialogComponent) return;
+
+    this.#syncPopupOptionsFromPage();
+    if (typeof dialogComponent.showDialog === 'function') {
+      dialogComponent.showDialog();
+    }
+  };
+
+  /**
+   * Switches the active preview image inside the popup and highlights the selected thumbnail.
+   * @param {MouseEvent} event - Click event from a thumbnail button.
+   */
+  selectPopupMedia = (event) => {
+    const thumb = event.target instanceof Element ? event.target.closest('[data-media-id]') : null;
+    if (!(thumb instanceof HTMLElement)) return;
+
+    const fullSrc = thumb.dataset.fullSrc;
+    const fullAlt = thumb.dataset.fullAlt;
+    const mainImg = this.refs.popupMainImage;
+
+    if (mainImg instanceof HTMLImageElement && fullSrc) {
+      mainImg.src = fullSrc;
+      if (fullAlt != null) mainImg.alt = fullAlt;
+    }
+
+    this.querySelectorAll('.sticky-media-dialog__thumb').forEach((btn) => {
+      const isSelected = btn === thumb;
+      btn.classList.toggle('is-selected', isSelected);
+      btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+    });
+  };
+
+  /**
+   * Selects a product option from inside the popup and syncs with the main variant picker.
+   * @param {MouseEvent} event - Click event from an option button inside the popup.
+   */
+  selectPopupOption = (event) => {
+    const button = event.target instanceof Element ? event.target.closest('[data-option-name]') : null;
+    if (!(button instanceof HTMLElement)) return;
+
+    const optionName = button.dataset.optionName;
+    const optionValue = button.dataset.optionValue;
+    if (!optionName || optionValue == null) return;
+
+    const group = button.closest('.sticky-media-dialog__option-group');
+    if (group) {
+      group.querySelectorAll('.sticky-media-dialog__option-btn').forEach((btn) => {
+        const isSelected = btn === button;
+        btn.classList.toggle('is-selected', isSelected);
+        btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+      });
+      const labelValue = group.querySelector('.sticky-media-dialog__option-label strong');
+      if (labelValue) labelValue.textContent = optionValue;
+    }
+
+    const mediaId = button.dataset.mediaId;
+    if (mediaId) {
+      const matchingThumb = this.querySelector(`.sticky-media-dialog__thumb[data-media-id="${CSS.escape(mediaId)}"]`);
+      if (matchingThumb instanceof HTMLElement) {
+        matchingThumb.click();
+      }
+    }
+
+    const productId = this.dataset.productId;
+    const variantPicker = document.querySelector(`variant-picker[data-product-id="${productId}"]`);
+    if (!variantPicker) return;
+
+    const matchingInput = variantPicker.querySelector(
+      `input[data-option-name="${CSS.escape(optionName)}"][value="${CSS.escape(optionValue)}"]`
+    );
+    if (matchingInput instanceof HTMLInputElement) {
+      matchingInput.click();
+      return;
+    }
+
+    const matchingSelect = variantPicker.querySelector(`select[name="options[${CSS.escape(optionName)}]"]`);
+    if (matchingSelect instanceof HTMLSelectElement) {
+      matchingSelect.value = optionValue;
+      matchingSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  };
+
+  /**
+   * Triggers add-to-cart from inside the popup and closes the modal.
+   */
+  handlePopupAddToCart = async () => {
+    const dialogComponent = /** @type {(HTMLElement & { closeDialog?: () => void }) | undefined} */ (
+      this.refs.mediaDialog
+    );
+    if (dialogComponent && typeof dialogComponent.closeDialog === 'function') {
+      dialogComponent.closeDialog();
+    }
+    await this.handleAddToCartClick();
+  };
+
   // Public action handlers
   /**
    * Handles the add to cart button click in the sticky bar
@@ -259,11 +366,95 @@ class StickyAddToCartComponent extends Component {
         }
         // Restore the current quantity display if needed
         this.#updateButtonText();
+        this.#syncPopupFromHtml(newStickyAddToCart, variant);
       })
       .catch((error) => {
         if (error?.name !== 'AbortError') console.warn('[sticky-add-to-cart] Event promise rejected:', error);
       });
   };
+
+  /**
+   * Syncs popup option pills with the currently checked options in variant-picker.
+   */
+  #syncPopupOptionsFromPage() {
+    const productId = this.dataset.productId;
+    const variantPicker = document.querySelector(`variant-picker[data-product-id="${productId}"]`);
+    if (!variantPicker) return;
+
+    const selectedByOption = new Map();
+    variantPicker.querySelectorAll('input:checked').forEach((input) => {
+      if (input instanceof HTMLInputElement && input.dataset.optionName) {
+        selectedByOption.set(input.dataset.optionName, input.value);
+      }
+    });
+    variantPicker.querySelectorAll('select[name^="options["]').forEach((select) => {
+      if (select instanceof HTMLSelectElement) {
+        const match = select.name.match(/^options\[(.*)\]$/);
+        if (match && match[1]) {
+          selectedByOption.set(match[1], select.value);
+        }
+      }
+    });
+
+    this.querySelectorAll('.sticky-media-dialog__option-group').forEach((group) => {
+      const firstBtn = group.querySelector('[data-option-name]');
+      const optionName = firstBtn instanceof HTMLElement ? firstBtn.dataset.optionName : null;
+      if (!optionName || !selectedByOption.has(optionName)) return;
+
+      const activeVal = selectedByOption.get(optionName);
+      group.querySelectorAll('.sticky-media-dialog__option-btn').forEach((btn) => {
+        if (!(btn instanceof HTMLElement)) return;
+        const isSelected = btn.dataset.optionValue === activeVal;
+        btn.classList.toggle('is-selected', isSelected);
+        btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+      });
+      const labelValue = group.querySelector('.sticky-media-dialog__option-label strong');
+      if (labelValue && activeVal != null) labelValue.textContent = activeVal;
+    });
+  }
+
+  /**
+   * Syncs the popup modal price, CTA state, options, and featured media after a variant change.
+   * @param {HTMLElement} newStickyAddToCart - Fresh sticky-add-to-cart DOM from server HTML.
+   * @param {ProductVariant | null | undefined} variant - Newly resolved variant object.
+   */
+  #syncPopupFromHtml(newStickyAddToCart, variant) {
+    const { popupPriceContainer, popupOptions, popupAddToCartButton, popupMainImage } = this.refs;
+
+    const newPopupPrice = newStickyAddToCart.querySelector('.sticky-media-dialog__price');
+    if (popupPriceContainer && newPopupPrice) {
+      morph(popupPriceContainer, newPopupPrice, { childrenOnly: true });
+    }
+
+    const newPopupOptions = newStickyAddToCart.querySelector('.sticky-media-dialog__options');
+    if (popupOptions && newPopupOptions) {
+      morph(popupOptions, newPopupOptions, { childrenOnly: true });
+    }
+
+    const newPopupAtc = newStickyAddToCart.querySelector('.sticky-media-dialog__atc');
+    if (popupAddToCartButton instanceof HTMLButtonElement && newPopupAtc instanceof HTMLButtonElement) {
+      popupAddToCartButton.disabled = newPopupAtc.disabled;
+      popupAddToCartButton.textContent = newPopupAtc.textContent;
+    }
+
+    const mediaId = variant && 'featured_media' in variant ? variant.featured_media?.id : null;
+    if (mediaId) {
+      const thumb = this.querySelector(`.sticky-media-dialog__thumb[data-media-id="${CSS.escape(String(mediaId))}"]`);
+      if (thumb instanceof HTMLElement) {
+        const fullSrc = thumb.dataset.fullSrc;
+        const fullAlt = thumb.dataset.fullAlt;
+        if (popupMainImage instanceof HTMLImageElement && fullSrc) {
+          popupMainImage.src = fullSrc;
+          if (fullAlt != null) popupMainImage.alt = fullAlt;
+        }
+        this.querySelectorAll('.sticky-media-dialog__thumb').forEach((btn) => {
+          const isSelected = btn === thumb;
+          btn.classList.toggle('is-selected', isSelected);
+          btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+        });
+      }
+    }
+  }
 
   /**
    * Updates the variant title based on selected options when the variant is unavailable
