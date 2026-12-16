@@ -35,7 +35,11 @@
   }
 
   .accordion--dividers .details-content {
-    padding-block-end: var(--padding-sm);
+    padding-block-end: 14px;
+  }
+
+  .accordion .details-content {
+    padding-inline: 16px;
   }
 
   .accordion--caret .icon-plus,
@@ -52,10 +56,32 @@
     line-height: var(--summary-font-line-height);
     text-transform: var(--summary-font-case);
     min-height: var(--minimum-touch-target);
+    padding-block: 10px;
+    padding-inline: 16px;
+    transition: background-color var(--animation-speed, 150ms) var(--animation-easing, ease);
+  }
+
+  .accordion .details__header:hover {
+    background-color: var(--accordion-hover-bg, transparent);
+  }
+
+  .accordion .details__header:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .accordion .details__icon,
+  .accordion .details__header .svg-wrapper {
+    color: var(--accordion-icon-color, currentColor);
   }
 
   .details__icon {
     height: auto;
     margin-inline-end: var(--margin-xs);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .accordion .details__header {
+      transition: none;
+    }
   }
 {% endstylesheet %}
